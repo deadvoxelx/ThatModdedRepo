@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Minecraft.World/Facing.h"
 #include "../Minecraft.World/net.minecraft.core.h"
 #include "../Minecraft.World/net.minecraft.world.entity.projectile.h"
 #include "../Minecraft.World/net.minecraft.world.level.tile.h"
@@ -9,10 +10,10 @@ shared_ptr<ItemInstance> AbstractProjectileDispenseBehavior::execute(BlockSource
 {
 	Level *world = source->getWorld();
 	Position position = DispenserTile::getDispensePosition(source);
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 
 	shared_ptr<Projectile> arrow = getProjectile(world, position);
-	arrow->shoot(facing->getStepX(), facing->getStepY() + .1f, facing->getStepZ(), getPower(), getUncertainty());
+	arrow->shoot(Facing::STEP_X[facing], Facing::STEP_Y[facing] + .1f, Facing::STEP_Z[facing], getPower(), getUncertainty());
 	world->addEntity(arrow);
 
 	dispensed->remove(1);

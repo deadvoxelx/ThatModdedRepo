@@ -13,7 +13,6 @@
 
 #include "../../../Minecraft.World/StringHelpers.h"
 
-
 #ifdef __ORBIS__
 #include "Orbis/OrbisExtras/ShutdownManager.h"
 #include "Orbis/Orbis_App.h"
@@ -22,7 +21,6 @@
 #include "PSVita/PSVita_App.h"
 #elif defined __PS3__
 #include "PS3/PS3Extras/ShutdownManager.h"
-#include "PS3/PS3_App.h"
 #else
 #error "SonyLeaderboardManager is included for a non-sony platform."
 #endif

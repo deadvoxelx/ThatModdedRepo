@@ -52,7 +52,7 @@ ClothTileItem::ClothTileItem(int id) : TileItem(id)
 
 Icon *ClothTileItem::getIcon(int itemAuxValue) 
 {
-	return Tile::cloth->getTexture(2, ClothTile::getTileDataForItemAuxValue(itemAuxValue));
+	return Tile::wool->getTexture(2, ColoredTile::getTileDataForItemAuxValue(itemAuxValue));
 
 }
 
@@ -63,6 +63,6 @@ int ClothTileItem::getLevelDataForAuxValue(int auxValue)
 
 unsigned int ClothTileItem::getDescriptionId(shared_ptr<ItemInstance> instance) 
 {
-	if(getTileId() == Tile::woolCarpet_Id) return CARPET_COLOR_DESCS[ClothTile::getTileDataForItemAuxValue(instance->getAuxValue())];
-	else return COLOR_DESCS[ClothTile::getTileDataForItemAuxValue(instance->getAuxValue())];
+	if(getTileId() == Tile::woolCarpet_Id) return CARPET_COLOR_DESCS[ColoredTile::getTileDataForItemAuxValue(instance->getAuxValue())];
+	else return COLOR_DESCS[ColoredTile::getTileDataForItemAuxValue(instance->getAuxValue())];
 }

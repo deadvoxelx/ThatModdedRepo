@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Facing.h"
 #include "net.minecraft.h"
 #include "net.minecraft.core.h"
 #include "net.minecraft.world.level.tile.h"
@@ -19,7 +20,7 @@ shared_ptr<ItemInstance> DefaultDispenseItemBehavior::dispense(BlockSource *sour
 
 shared_ptr<ItemInstance> DefaultDispenseItemBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
 {
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 	Position *position = DispenserTile::getDispensePosition(source);
 
 	shared_ptr<ItemInstance> itemInstance = dispensed->remove(1);
@@ -32,7 +33,7 @@ shared_ptr<ItemInstance> DefaultDispenseItemBehavior::execute(BlockSource *sourc
 	return dispensed;
 }
 
-void DefaultDispenseItemBehavior::spawnItem(Level *world, shared_ptr<ItemInstance> item, int accuracy, FacingEnum *facing, Position *position)
+void DefaultDispenseItemBehavior::spawnItem(Level *world, shared_ptr<ItemInstance> item, int accuracy, int facing, Position *position)
 {
 	double spawnX = position->getX();
 	double spawnY = position->getY();
@@ -41,9 +42,9 @@ void DefaultDispenseItemBehavior::spawnItem(Level *world, shared_ptr<ItemInstanc
 	shared_ptr<ItemEntity> itemEntity = std::make_shared<ItemEntity>(world, spawnX, spawnY - 0.3, spawnZ, item);
 
 	double pow = world->random->nextDouble() * 0.1 + 0.2;
-	itemEntity->xd = facing->getStepX() * pow;
+	itemEntity->xd = Facing::STEP_X[facing] * pow;
 	itemEntity->yd = .2f;
-	itemEntity->zd = facing->getStepZ() * pow;
+	itemEntity->zd = Facing::STEP_Z[facing] * pow;
 
 	itemEntity->xd += world->random->nextGaussian() * 0.0075f * accuracy;
 	itemEntity->yd += world->random->nextGaussian() * 0.0075f * accuracy;
@@ -65,7 +66,7 @@ void DefaultDispenseItemBehavior::playSound(BlockSource *source, eOUTCOME outcom
 	}
 }
 
-void DefaultDispenseItemBehavior::playAnimation(BlockSource *source, FacingEnum *facing, eOUTCOME outcome)
+void DefaultDispenseItemBehavior::playAnimation(BlockSource *source, int facing, eOUTCOME outcome)
 {
 	if (outcome != LEFT_ITEM)
 	{
@@ -76,7 +77,7 @@ void DefaultDispenseItemBehavior::playAnimation(BlockSource *source, FacingEnum 
 	}
 }
 
-int DefaultDispenseItemBehavior::getLevelEventDataFrom(FacingEnum *facing)
+int DefaultDispenseItemBehavior::getLevelEventDataFrom(int facing)
 {
-	return facing->getStepX() + 1 + (facing->getStepZ() + 1) * 3;
+	return Facing::STEP_X[facing] + 1 + (Facing::STEP_Z[facing] + 1) * 3;
 }

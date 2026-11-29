@@ -3,7 +3,6 @@
 
 #ifdef __PS3__
 #include <cell/rudp.h>
-#include "PS3/Network/SonyVoiceChat.h"
 
 #elif defined __ORBIS__
 #include <rudp.h>

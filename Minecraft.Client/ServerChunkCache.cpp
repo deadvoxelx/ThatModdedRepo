@@ -481,17 +481,13 @@ void ServerChunkCache::flagPostProcessComplete(short flag, int x, int z)
 	// Are all neighbouring chunks which could actually place tiles on this chunk complete? (This is ones to W, SW, S)
 	if( ( lc->terrainPopulated & LevelChunk::sTerrainPopulatedAllAffecting ) == LevelChunk::sTerrainPopulatedAllAffecting )
 	{
-		// Do the compression of data & lighting at this point
-		PIXBeginNamedEvent(0,"Compressing lighting/blocks");
+		// Do the compression of data at this point
+		PIXBeginNamedEvent(0,"Compressing blocks");
 
 		// Check, using lower blocks as a reference, if we've already compressed - no point doing this multiple times, which
 		// otherwise we will do as we aren't checking for the flags transitioning in the if statement we're in here
 		if( !lc->isLowerBlockStorageCompressed() )
 			lc->compressBlocks();
-		if( !lc->isLowerBlockLightStorageCompressed() )
-			lc->compressLighting();
-		if( !lc->isLowerDataStorageCompressed() )
-			lc->compressData();
 
 		PIXEndNamedEvent();
 	}

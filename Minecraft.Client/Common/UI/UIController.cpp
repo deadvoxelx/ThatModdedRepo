@@ -42,9 +42,6 @@
 #include "Orbis/Iggy/include/iggyperfmon_orbis.h"
 #elif defined _DURANGO
 #include "Durango/Iggy/include/iggyperfmon.h"
-#elif defined __PS3__
-#include "PS3/Iggy/include/iggyperfmon.h"
-#include "PS3/Iggy/include/iggyperfmon_ps3.h"
 #elif defined __PSVITA__
 #include "PSVita/Iggy/include/iggyperfmon.h"
 #include "PSVita/Iggy/include/iggyperfmon_psp2.h"

@@ -68,8 +68,6 @@ BlockRegionUpdatePacket::BlockRegionUpdatePacket(int x, int y, int z, int xs, in
 	{
 		size = 0;
 		buffer = byteArray();
-		app.DebugPrintf("[BRUP-SERVER] *** EMPTY BUFFER for chunk(%d,%d) ys=%d bIsFullChunk=%d\n",
-			x>>4, z>>4, this->ys, bIsFullChunk ? 1 : 0);
 	}
 	else
 	{
@@ -116,10 +114,6 @@ void BlockRegionUpdatePacket::read(DataInputStream *dis) //throws IOException
 	if(size == 0)
 	{
 		buffer = byteArray();
-		if(bIsFullChunk)
-		{
-			app.DebugPrintf("[BRUP-READ] *** ZERO-SIZE full chunk packet at (%d,%d)!\n", x>>4, z>>4);
-		}
 	}
 	else
 	{

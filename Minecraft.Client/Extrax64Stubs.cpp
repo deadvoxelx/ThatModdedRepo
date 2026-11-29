@@ -3,13 +3,7 @@
 //#include <compressapi.h>
 #endif // __PS3__
 
-#ifdef __PS3__
-#include "PS3/Sentient/SentientManager.h"
-#include "StatsCounter.h"
-#include "PS3/Social/SocialManager.h"
-#include <libsn.h>
-#include <libsntuner.h>
-#elif defined _DURANGO
+#ifdef _DURANGO
 #include "Durango/Sentient/SentientManager.h"
 #include "StatsCounter.h"
 #include "Durango/Social/SocialManager.h"

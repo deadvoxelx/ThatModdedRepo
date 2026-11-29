@@ -72,7 +72,7 @@ void StoneSlab2Tile::registerIcons(IconRegister *iconRegister)
 
 int StoneSlab2Tile::getResource(int data, Random *random, int playerBonusLevel)
 {
-	return Tile::stoneSlabHalf_Id;
+	return Tile::stoneSlab2Half_Id;
 }
 
 unsigned int StoneSlab2Tile::getDescriptionId(int iData /*= -1*/)

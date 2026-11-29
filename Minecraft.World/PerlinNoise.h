@@ -5,7 +5,6 @@
 
 class PerlinNoise: public Synth
 {
-	friend class PerlinNoise_SPU;
 private:
     ImprovedNoise **noiseLevels;
     int levels;

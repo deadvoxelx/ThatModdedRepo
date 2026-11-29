@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <stdlib.h>
 #include "../../Minecraft.World/net.minecraft.world.entity.item.h"
 #include "../../Minecraft.World/net.minecraft.world.entity.player.h"
 #include "../../Minecraft.World/net.minecraft.world.level.tile.entity.h"
@@ -244,12 +245,23 @@ CMinecraftApp::CMinecraftApp()
 #endif
 }
 
+static bool ReadDebugPrintfEnabled()
+{
+    const char *env = getenv("MINECRAFT_DEBUG_LOG");
+    return !( env != nullptr && env[0] == '0' && env[1] == '\0' );
+}
 
+static bool IsClientDebugPrintfEnabled()
+{
+    static const bool s_bEnabled = ReadDebugPrintfEnabled();
+    return s_bEnabled;
+}
 
 void CMinecraftApp::DebugPrintf(const char *szFormat, ...)
 {
 
 #ifndef _FINAL_BUILD
+    if( !IsClientDebugPrintfEnabled() ) return;
     va_list ap;
     va_start(ap, szFormat);
 #if defined(_WINDOWS64) && defined(MINECRAFT_SERVER_BUILD)
@@ -272,6 +284,7 @@ void CMinecraftApp::DebugPrintf(const char *szFormat, ...)
 void CMinecraftApp::DebugPrintf(int user, const char *szFormat, ...)
 {
 #ifndef _FINAL_BUILD
+    if( !IsClientDebugPrintfEnabled() ) return;
     if(user == USER_NONE)
         return;
     va_list ap;

@@ -8,17 +8,6 @@
 #include "../Minecraft.World/net.minecraft.world.level.tile.entity.h"
 #include "LevelRenderer.h"
 
-#ifdef __PS3__
-#include "PS3/SPU_Tasks/ChunkUpdate/ChunkRebuildData.h"
-#include "PS3/SPU_Tasks/ChunkUpdate/TileRenderer_SPU.h"
-#include "PS3/SPU_Tasks/CompressedTile/CompressedTileStorage_SPU.h"
-
-#include "C4JThread_SPU.h"
-#include "C4JSpursJob.h"
-//#define DISABLE_SPU_CODE
-
-#endif
-
 int Chunk::updates = 0;
 
 #ifdef _LARGE_WORLDS
@@ -212,11 +201,6 @@ void Chunk::makeCopyForRebuild(Chunk *source)
 void Chunk::rebuild()
 {
 	PIXBeginNamedEvent(0,"Rebuilding chunk %d, %d, %d", x, y, z);
-#if defined __PS3__ && !defined DISABLE_SPU_CODE
-	rebuild_SPU();
-  		return;
-#endif // __PS3__
-
 //	if (!dirty) return;
 	PIXBeginNamedEvent(0,"Rebuild section A");
 
@@ -503,23 +487,24 @@ void Chunk::rebuild()
 			// We've got some renderable tile entities that we want associated with this chunk, and an existing list of things that used to be.
 			// We need to flag any that we don't need any more to be removed, keep those that we do, and add any new ones
 
-			// First pass - flag everything already existing to be removed
+			unordered_set<TileEntity *> existingTileEntities;
+			existingTileEntities.reserve(it->second.size());
 			for(auto& it2 : it->second)
 			{
 				it2->setRenderRemoveStage(TileEntity::e_RenderRemoveStageFlaggedAtChunk);
+				existingTileEntities.insert(it2.get());
 			}
 
 			// Now go through the current list. If these are already in the list, then unflag the remove flag. If they aren't, then add
 			for(const auto& it3 : renderableTileEntities)
 			{
-                auto it2 = find(it->second.begin(), it->second.end(), it3);
-                if( it2 == it->second.end() )
+				if( existingTileEntities.insert(it3.get()).second )
 				{
-					(*globalRenderableTileEntities)[key].push_back(it3);
+					it->second.push_back(it3);
 				}
 				else
 				{
-					(*it2)->setRenderRemoveStage(TileEntity::e_RenderRemoveStageKeep);
+					it3->setRenderRemoveStage(TileEntity::e_RenderRemoveStageKeep);
 				}
 			}
 		}
@@ -617,328 +602,6 @@ void Chunk::rebuild()
 	return;
 
 }
-
-
-#ifdef __PS3__
-ChunkRebuildData g_rebuildDataIn __attribute__((__aligned__(16)));
-ChunkRebuildData g_rebuildDataOut __attribute__((__aligned__(16)));
-TileCompressData_SPU g_tileCompressDataIn __attribute__((__aligned__(16)));
-unsigned char* g_tileCompressDataOut = (unsigned char*)&g_rebuildDataIn.m_tileIds;
-
-
-void RunSPURebuild()
-{
-
-	static C4JSpursJobQueue::Port p("C4JSpursJob_ChunkUpdate");
-	C4JSpursJob_CompressedTile tileJob(&g_tileCompressDataIn,g_tileCompressDataOut);
-	C4JSpursJob_ChunkUpdate chunkJob(&g_rebuildDataIn, &g_rebuildDataOut);
-
-	if(g_rebuildDataIn.m_currentLayer == 0)		// only need to create the tiles on the first layer
-	{
-		p.submitJob(&tileJob);
- 		p.submitSync();
-	}
-
-	p.submitJob(&chunkJob);
-	p.waitForCompletion();
-
-	assert(g_rebuildDataIn.m_x0 == g_rebuildDataOut.m_x0);
-}
-
-void Chunk::rebuild_SPU()
-{
-
-//	if (!dirty) return;
-	Chunk::t = Tesselator::getInstance(); // 4J - added - static initialiser being set at the wrong time
-	updates++;
-
-	int x0 = x;
-	int y0 = y;
-	int z0 = z;
-	int x1 = x + SIZE;
-	int y1 = y + SIZE;
-	int z1 = z + SIZE;
-
-	LevelChunk::touchedSky = false;
-
-//	unordered_set<shared_ptr<TileEntity> > oldTileEntities(renderableTileEntities.begin(),renderableTileEntities.end());		// 4J removed this & next line
-//	renderableTileEntities.clear();
-
-	vector<shared_ptr<TileEntity> > renderableTileEntities;	// 4J - added
-
-//        List<TileEntity> newTileEntities = new ArrayList<TileEntity>();
-//        newTileEntities.clear();
-//        renderableTileEntities.clear();
-
-	int r = 1;
-
-	Region region(level, x0 - r, y0 - r, z0 - r, x1 + r, y1 + r, z1 + r, r);
-	TileRenderer tileRenderer(&region);
-
-	int lists = levelRenderer->getGlobalIndexForChunk(this->x,this->y,this->z,level) * 2;
-	lists += levelRenderer->chunkLists;
-
-	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// 4J - optimisation begins.
-
-	// Get the data for the level chunk that this render chunk is it (level chunk is 16 x 16 x 128,
-	// render chunk is 16 x 16 x 16. We wouldn't have to actually get all of it if the data was ordered differently, but currently
-	// it is ordered by x then z then y so just getting a small range of y out of it would involve getting the whole thing into
-	// the cache anyway.
-	ChunkRebuildData* pOutData = nullptr;
-	g_rebuildDataIn.buildForChunk(&region, level, x0, y0, z0);
-
- 	Tesselator::Bounds bounds;
-	{
-		// this was the old default clip bounds for the chunk, set in Chunk::setPos.
-		float g = 6.0f;
-		bounds.boundingBox[0] = -g;
-		bounds.boundingBox[1] = -g;
-		bounds.boundingBox[2] = -g;
-		bounds.boundingBox[3] = SIZE+g;
-		bounds.boundingBox[4] = SIZE+g;
-		bounds.boundingBox[5] = SIZE+g;
-	}
-
-	for (int currentLayer = 0; currentLayer < 2; currentLayer++)
-	{
-		bool rendered = false;
-
-		{
-			glNewList(lists + currentLayer, GL_COMPILE);
-			MemSect(0);
-			glPushMatrix();
-			glDepthMask(true);	// 4J added
-			t->useCompactVertices(true);	 // 4J added
-			translateToPos();
-			float ss = 1.000001f;
-			// 4J - have removed this scale as I don't think we should need it, and have now optimised the vertex
-			// shader so it doesn't do anything other than translate with this matrix anyway
-	#if 0
-			glTranslatef(-zs / 2.0f, -ys / 2.0f, -zs / 2.0f);
-			glScalef(ss, ss, ss);
-			glTranslatef(zs / 2.0f, ys / 2.0f, zs / 2.0f);
-	#endif
-			t->begin();
-			t->offset((float)(-this->x), (float)(-this->y), (float)(-this->z));
-		}
-
-		g_rebuildDataIn.copyFromTesselator();
-		intArray_SPU tesselatorArray((unsigned int*)g_rebuildDataIn.m_tesselator.m_PPUArray);
-		g_rebuildDataIn.m_tesselator._array = &tesselatorArray;
-		g_rebuildDataIn.m_currentLayer = currentLayer;
-		g_tileCompressDataIn.setForChunk(&region, x0, y0, z0);
-		RunSPURebuild();
- 		g_rebuildDataOut.storeInTesselator();
-		pOutData = &g_rebuildDataOut;
-
-		if(pOutData->m_flags & ChunkRebuildData::e_flag_Rendered)
-			rendered = true;
-
-				// 4J - changed loop order here to leave y as the innermost loop for better cache performance
-		for (int z = z0; z < z1; z++)
-		{
-			for (int x = x0; x < x1; x++)
-			{
-				for (int y = y0; y < y1; y++)
-				{
-					// 4J - get tile from those copied into our local array in earlier optimisation
-					unsigned char tileId = pOutData->getTile(x,y,z);
-                    if (tileId > 0 && tileId != 0x1ff)
-					{
-                        if (currentLayer == 0 && Tile::tiles[tileId] && Tile::tiles[tileId]->isEntityTile())
-						{
-							shared_ptr<TileEntity> et = region.getTileEntity(x, y, z);
-							if (TileEntityRenderDispatcher::instance->hasRenderer(et))
-							{
-								renderableTileEntities.push_back(et);
-							}
-						}
-						int flags = pOutData->getFlags(x,y,z);
-						if(flags & ChunkRebuildData::e_flag_SPURenderCodeMissing)
-						{
-
-							Tile *tile = Tile::tiles[tileId];
-							if (!tile) continue;
-							int renderLayer = tile->getRenderLayer();
-
-							if (renderLayer != currentLayer)
-							{
-	//							renderNextLayer = true;
-							}
-							else if (renderLayer == currentLayer)
-							{
-								//if(currentLayer == 0)
-								//	numRenderedLayer0++;
- 								rendered |= tileRenderer.tesselateInWorld(tile, x, y, z);
-							}
-						}
-					}
-				}
-			}
-		}
-
-
-		{
-			t->end();
-			bounds.addBounds(t->bounds);
-			glPopMatrix();
-			glEndList();
-			t->useCompactVertices(false);	 // 4J added
-			t->offset(0, 0, 0);
-		}
-		if (rendered)
-		{
-			levelRenderer->clearGlobalChunkFlag(this->x, this->y, this->z, level, LevelRenderer::CHUNK_FLAG_EMPTY0, currentLayer);
-		}
-		else
-		{
-			// 4J - added - clear any renderer data associated with this unused list
-			levelRenderer->setGlobalChunkFlag(this->x, this->y, this->z, level, LevelRenderer::CHUNK_FLAG_EMPTY0, currentLayer);
-			RenderManager.CBuffClear(lists + currentLayer);
-		}
-
-	}
-
-	if( bb )
-	{
-		bb->set(bounds.boundingBox[0], bounds.boundingBox[1], bounds.boundingBox[2],
-			bounds.boundingBox[3], bounds.boundingBox[4], bounds.boundingBox[5]);
-	}
-
-
-	if(pOutData->m_flags & ChunkRebuildData::e_flag_TouchedSky)
-		LevelChunk::touchedSky = true;
-
-
-	// 4J - have rewritten the way that tile entities are stored globally to make it work more easily with split screen. Chunks are now
-	// stored globally in the levelrenderer, in a hashmap with a special key made up from the dimension and chunk position (using same index
-	// as is used for global flags)
-#if 1
-	int key = levelRenderer->getGlobalIndexForChunk(this->x,this->y,this->z,level);
-	EnterCriticalSection(globalRenderableTileEntities_cs);
-	if( renderableTileEntities.size() )
-	{
-		auto it = globalRenderableTileEntities->find(key);
-		if( it != globalRenderableTileEntities->end() )
-		{
-			// We've got some renderable tile entities that we want associated with this chunk, and an existing list of things that used to be.
-			// We need to flag any that we don't need any more to be removed, keep those that we do, and add any new ones
-
-			// First pass - flag everything already existing to be removed
-			for( auto it2 = it->second.begin(); it2 != it->second.end(); it2++ )
-			{
-				(*it2)->setRenderRemoveStage(TileEntity::e_RenderRemoveStageFlaggedAtChunk);
-			}
-
-			// Now go through the current list. If these are already in the list, then unflag the remove flag. If they aren't, then add
-			for( size_t i = 0; i < renderableTileEntities.size(); i++ )
-			{
-				auto it2 = find( it->second.begin(), it->second.end(), renderableTileEntities[i] );
-				if( it2 == it->second.end() )
-				{
-					(*globalRenderableTileEntities)[key].push_back(renderableTileEntities[i]);
-				}
-				else
-				{
-					(*it2)->setRenderRemoveStage(TileEntity::e_RenderRemoveStageKeep);
-				}
-			}
-		}
-		else
-		{
-			// Easy case - nothing already existing for this chunk. Add them all in.
-			for( size_t i = 0; i < renderableTileEntities.size(); i++ )
-			{
-				(*globalRenderableTileEntities)[key].push_back(renderableTileEntities[i]);
-			}
-		}
-	}
-	else
-	{
-		// Another easy case - we don't want any renderable tile entities associated with this chunk. Flag all to be removed.
-		auto it = globalRenderableTileEntities->find(key);
-		if( it != globalRenderableTileEntities->end() )
-		{
-			for( auto it2 = it->second.begin(); it2 != it->second.end(); it2++ )
-			{
-				(*it2)->setRenderRemoveStage(TileEntity::e_RenderRemoveStageFlaggedAtChunk);
-			}
-		}
-	}
-	LeaveCriticalSection(globalRenderableTileEntities_cs);
-#else
-	// Find the removed ones:
-
-	// 4J - original code for this section:
-	/*
-		Set<TileEntity> newTileEntities = new HashSet<TileEntity>();
-		newTileEntities.addAll(renderableTileEntities);
-		newTileEntities.removeAll(oldTileEntities);
-		globalRenderableTileEntities.addAll(newTileEntities);
-
-		oldTileEntities.removeAll(renderableTileEntities);
-		globalRenderableTileEntities.removeAll(oldTileEntities);
-		*/
-
-
-    unordered_set<shared_ptr<TileEntity> > newTileEntities(renderableTileEntities.begin(),renderableTileEntities.end());
-
-	auto endIt = oldTileEntities.end();
-	for( unordered_set<shared_ptr<TileEntity> >::iterator it = oldTileEntities.begin(); it != endIt; it++ )
-	{
-		newTileEntities.erase(*it);
-	}
-
-	// 4J - newTileEntities is now renderableTileEntities with any old ones from oldTileEntitesRemoved (so just new things added)
-
-	EnterCriticalSection(globalRenderableTileEntities_cs);
-	endIt = newTileEntities.end();
-	for( unordered_set<shared_ptr<TileEntity> >::iterator it = newTileEntities.begin(); it != endIt; it++ )
-	{
-		globalRenderableTileEntities.push_back(*it);
-	}
-
-	// 4J - All these new things added to globalRenderableTileEntities
-
-	auto endItRTE = renderableTileEntities.end();
-	for( vector<shared_ptr<TileEntity> >::iterator it = renderableTileEntities.begin(); it != endItRTE; it++ )
-	{
-		oldTileEntities.erase(*it);
-	}
-	// 4J - oldTileEntities is now the removed items
-	vector<shared_ptr<TileEntity> >::iterator it = globalRenderableTileEntities->begin();
-	while(  it != globalRenderableTileEntities->end() )
-	{
-		if( oldTileEntities.find(*it) != oldTileEntities.end() )
-		{
-			it = globalRenderableTileEntities->erase(it);
-		}
-		else
-		{
-			++it;
-		}
-	}
-
-	LeaveCriticalSection(globalRenderableTileEntities_cs);
-#endif
-
-	// 4J - These removed items are now also removed from globalRenderableTileEntities
-
-	if( LevelChunk::touchedSky )
-	{
-		levelRenderer->clearGlobalChunkFlag(x, y, z, level, LevelRenderer::CHUNK_FLAG_NOTSKYLIT);
-	}
-	else
-	{
-		levelRenderer->setGlobalChunkFlag(x, y, z, level, LevelRenderer::CHUNK_FLAG_NOTSKYLIT);
-	}
-	levelRenderer->setGlobalChunkFlag(x, y, z, level, LevelRenderer::CHUNK_FLAG_COMPILED);
-	return;
-
-}
-#endif // _PS3_
-
 
 float Chunk::distanceToSqr(shared_ptr<Entity> player) const
 {

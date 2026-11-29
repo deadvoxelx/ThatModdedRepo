@@ -59,7 +59,7 @@ private:
 
 	HRESULT DecompressWithType(void *pDestination, unsigned int *pDestSize, void *pSource, unsigned int SrcSize);
 
-#if defined __ORBIS__ || defined __PS3__
+#if defined __ORBIS__
 #else
 	XMEMCOMPRESSION_CONTEXT compressionContext;
 	XMEMDECOMPRESSION_CONTEXT decompressionContext;
@@ -79,8 +79,6 @@ private:
 
 #if defined __ORBIS__ || defined _DURANGO || defined _WIN64 || defined __PSVITA__
 #define APPROPRIATE_COMPRESSION_TYPE Compression::eCompressionType_ZLIBRLE
-#elif defined __PS3__
-#define APPROPRIATE_COMPRESSION_TYPE Compression::eCompressionType_PS3ZLIB
 #else
 #define APPROPRIATE_COMPRESSION_TYPE Compression::eCompressionType_LZXRLE
 #endif

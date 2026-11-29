@@ -16,7 +16,6 @@ class EntitySelector;
 #include "Level.h"
 
 #define SHARING_ENABLED
-class TileCompressData_SPU;
 
 #if 0//__PSVITA__
 #define _ENTITIES_RW_SECTION
@@ -24,7 +23,6 @@ class TileCompressData_SPU;
 
 class LevelChunk
 {
-	friend class TileCompressData_SPU;
 	friend class LevelRenderer;
 public:
 	byteArray biomes; // 4J Stu - Made public
@@ -96,8 +94,6 @@ public:
 	void setBlockLightData(byteArray data);	// Set block light data to data passed in input byte array of length 16384. This data must be in original (java version) order
 	void setSkyLightDataAllBright();							// Set sky light data to be all fully lit
 	bool isLowerBlockStorageCompressed();
-	int isLowerBlockLightStorageCompressed();
-	int isLowerDataStorageCompressed();
 
 	void writeCompressedBlockData(DataOutputStream *dos);
 	void writeCompressedDataData(DataOutputStream *dos);
@@ -109,7 +105,7 @@ public:
 	void readCompressedSkyLightData(DataInputStream *dis);
 	void readCompressedBlockLightData(DataInputStream *dis);
 
-	byteArray heightmap;
+	unsigned char heightmap[16 * 16];
 	int minHeight;
 	int x, z;
 private:
@@ -235,7 +231,6 @@ public:
 
 	virtual Random *getRandom(int64_t l);
 	virtual bool isEmpty();
-	virtual void attemptCompression();
 
 #ifdef SHARING_ENABLED
 	static CRITICAL_SECTION m_csSharing;	// 4J added
@@ -260,22 +255,13 @@ public:
 	void setBiomes(byteArray biomes);
 	bool biomeHasRain(int x, int z);	// 4J added
 	bool biomeHasSnow(int x, int z);	// 4J added
+
 private:
 	void updateBiomeFlags(int x, int z);	// 4J added
+
 public:
-	void compressLighting();		// 4J added
 	void compressBlocks();			// 4J added
-	void compressData();			// 4J added
 	int getHighestNonEmptyY();
 	byteArray getReorderedBlocksAndData(int x, int y, int z, int xs, int &ys, int zs);
 	static void reorderBlocksAndDataToXZY(int y0, int xs, int ys, int zs, byteArray *data);
-#ifdef LIGHT_COMPRESSION_STATS
-	int getBlockLightPlanesLower() { return lowerBlockLight->count; }
-	int getSkyLightPlanesLower() { return lowerSkyLight->count; }
-	int getBlockLightPlanesUpper() { return upperBlockLight->count; }
-	int getSkyLightPlanesUpper() { return upperSkyLight->count; }
-#endif
-#ifdef DATA_COMPRESSION_STATS
-	int getDataPlanes() { return data->count; }
-#endif
 };

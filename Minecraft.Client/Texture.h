@@ -82,7 +82,6 @@ public:
 	void writeAsPNG(const wstring &filename);
 	void blit(int x, int y, Texture *source);
 	void blit(int x, int y, Texture *source, bool rotated);
-	void transferFromBuffer(intArray buffer);
 	void transferFromImage(BufferedImage *image);
 	int getManagerId();
 	int getGlId();

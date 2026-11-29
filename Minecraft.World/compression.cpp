@@ -1,14 +1,12 @@
 #include "stdafx.h"
 #include "compression.h"
-#if defined __ORBIS__ || defined __PS3__ || defined _DURANGO || defined _WIN64
+#if defined __ORBIS__ || defined _DURANGO || defined _WIN64
 #include "../Minecraft.Client/Common/zlib/zlib.h"
 #endif
 
 #if defined __PSVITA__
 #include "../Minecraft.Client/PSVita/PSVitaExtras/zlib.h"
-#elif defined __PS3__
-#include "../Minecraft.Client/PS3/PS3Extras/EdgeZLib.h"
-#endif //__PS3__
+#endif // __PSVITA__
 
 
 DWORD Compression::tlsIdx = 0;
@@ -394,11 +392,6 @@ HRESULT Compression::Compress(void *pDestination, unsigned int *pDestSize, void 
 	const int res = ::compress(static_cast<Bytef *>(pDestination), (uLongf *)&destSize, static_cast<Bytef *>(pSource), SrcSize);
 	*pDestSize = static_cast<unsigned int>(destSize);
 	return ( ( res == Z_OK ) ? S_OK : -1 );
-#elif defined __PS3__
-	uint32_t destSize = (uint32_t)(*pDestSize);
-	bool res = EdgeZLib::Compress(pDestination, &destSize, pSource, SrcSize);
-	*pDestSize = (unsigned int)destSize;
-	return ( ( res ) ? S_OK : -1 );
 #else
 	SIZE_T destSize = (SIZE_T)(*pDestSize);
 	HRESULT res = XMemCompress(compressionContext, pDestination, &destSize, pSource, SrcSize);
@@ -422,11 +415,6 @@ HRESULT Compression::Decompress(void *pDestination, unsigned int *pDestSize, voi
 	const int res = ::uncompress(static_cast<Bytef *>(pDestination), (uLongf *)&destSize, static_cast<Bytef *>(pSource), SrcSize);
 	*pDestSize = static_cast<unsigned int>(destSize);
 	return ( ( res == Z_OK ) ? S_OK : -1 );
-#elif defined __PS3__
-	uint32_t destSize = (uint32_t)(*pDestSize);
-	bool res = EdgeZLib::Decompress(pDestination, &destSize, pSource, SrcSize);
-	*pDestSize = (unsigned int)destSize;
-	return ( ( res ) ? S_OK : -1 );
 #else
 	SIZE_T destSize = (SIZE_T)(*pDestSize);
 	HRESULT res = XMemDecompress(decompressionContext, pDestination, (SIZE_T *)&destSize, pSource, SrcSize);
@@ -494,7 +482,7 @@ HRESULT Compression::DecompressWithType(void *pDestination, unsigned int *pDestS
 		}
 		break;
 	case eCompressionType_ZLIBRLE:
-#if (defined __ORBIS__ || defined __PS3__ || defined _DURANGO || defined _WIN64)
+#if (defined __ORBIS__ || defined _DURANGO || defined _WIN64)
 		if (pDestination != nullptr)
 			return ::uncompress(static_cast<PBYTE>(pDestination), (unsigned long *) pDestSize, static_cast<PBYTE>(pSource), SrcSize); // Decompress
 		else break; // Cannot decompress when destination is nullptr
@@ -570,7 +558,7 @@ HRESULT Compression::DecompressWithType(void *pDestination, unsigned int *pDestS
 Compression::Compression()
 {
 	// Using zlib for x64 compression - 360 is using native 360 compression and PS3 a stubbed non-compressing version of this
-#if !(defined __ORBIS__ || defined __PS3__)
+#if !(defined __ORBIS__)
 	// The default parameters for compression context allocated about 6.5MB, reducing the partition size here from the default 512KB to 128KB
 	// brings this down to about 3MB
 	XMEMCODEC_PARAMETERS_LZX params;
@@ -584,8 +572,6 @@ Compression::Compression()
 
 #if defined _XBOX
 	m_localDecompressType = eCompressionType_LZXRLE;
-#elif defined __PS3__
-	m_localDecompressType = eCompressionType_PS3ZLIB;
 #else
 	m_localDecompressType = eCompressionType_ZLIBRLE;
 #endif
@@ -597,7 +583,7 @@ Compression::Compression()
 
 Compression::~Compression()
 {
-#if !(defined __ORBIS__ || defined __PS3__ || defined __PSVITA__)
+#if !(defined __ORBIS__ || defined __PSVITA__)
 
 	XMemDestroyCompressionContext(compressionContext);
 	XMemDestroyDecompressionContext(decompressionContext);
@@ -605,8 +591,6 @@ Compression::~Compression()
 	DeleteCriticalSection(&rleCompressLock);
 	DeleteCriticalSection(&rleDecompressLock);
 }
-
-
 
 void Compression::SetDecompressionType(ESavePlatform platform)
 {
@@ -629,7 +613,3 @@ void Compression::SetDecompressionType(ESavePlatform platform)
 		break;
 	}
 }
-
-/*Compression gCompression;*/
-
-

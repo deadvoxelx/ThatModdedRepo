@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Facing.h"
 #include "net.minecraft.world.entity.item.h"
 #include "net.minecraft.world.entity.player.h"
 #include "net.minecraft.world.entity.projectile.h"
@@ -228,18 +229,18 @@ void DispenserTile::onRemove(Level *level, int x, int y, int z, int id, int data
 
 Position *DispenserTile::getDispensePosition(BlockSource *source)
 {
-	FacingEnum *facing = getFacing(source->getData());
+	int facing = getFacing(source->getData());
 
-	double originX = source->getX() + 0.7 * facing->getStepX();
-	double originY = source->getY() + 0.7 * facing->getStepY();
-	double originZ = source->getZ() + 0.7 * facing->getStepZ();
+	double originX = source->getX() + 0.7 * Facing::STEP_X[facing];
+	double originY = source->getY() + 0.7 * Facing::STEP_Y[facing];
+	double originZ = source->getZ() + 0.7 * Facing::STEP_Z[facing];
 
 	return new PositionImpl(originX, originY, originZ);
 }
 
-FacingEnum *DispenserTile::getFacing(int data)
+int DispenserTile::getFacing(int data)
 {
-	return FacingEnum::fromData(data & FACING_MASK);
+	return (data & FACING_MASK) % 6;
 }
 
 bool DispenserTile::hasAnalogOutputSignal()

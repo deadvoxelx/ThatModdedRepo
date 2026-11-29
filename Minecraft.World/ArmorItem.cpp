@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Facing.h"
 #include <random>
 #include "../Minecraft.Client/Minecraft.h"
 #include "net.minecraft.world.h"
@@ -26,10 +27,10 @@ const wstring ArmorItem::TEXTURE_EMPTY_SLOTS[] = {
 
 shared_ptr<ItemInstance> ArmorItem::ArmorDispenseItemBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
 {
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
-	int x = source->getBlockX() + facing->getStepX();
-	int y = source->getBlockY() + facing->getStepY();
-	int z = source->getBlockZ() + facing->getStepZ();
+	int facing = DispenserTile::getFacing(source->getData());
+	int x = source->getBlockX() + Facing::STEP_X[facing];
+	int y = source->getBlockY() + Facing::STEP_Y[facing];
+	int z = source->getBlockZ() + Facing::STEP_Z[facing];
 	AABB *bb = AABB::newTemp(x, y, z, x + 1, y + 1, z + 1);
 	EntitySelector *selector = new MobCanWearArmourEntitySelector(dispensed);
 	vector<shared_ptr<Entity> > *entities = source->getWorld()->getEntitiesOfClass(typeid(LivingEntity), bb, selector);

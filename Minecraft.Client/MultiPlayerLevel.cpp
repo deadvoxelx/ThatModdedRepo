@@ -215,82 +215,10 @@ void MultiPlayerLevel::tick()
 		if( Level::reallyHasChunk(compressCheckX - ( ls / 2), compressCheckZ - ( ls / 2 ) ) )
 		{
 			LevelChunk *lc = Level::getChunk(compressCheckX - ( ls / 2), compressCheckZ - ( ls / 2 ));
-			lc->compressLighting();
 			lc->compressBlocks();
-			lc->compressData();
 			break;
 		}
 	}
-
-#ifdef LIGHT_COMPRESSION_STATS
-	static int updateTick = 0;
-
-	if( ( updateTick % 60 ) == 0 )
-	{
-		unsigned int totalBLu = 0;
-		unsigned int totalBLl = 0;
-		unsigned int totalSLu = 0;
-		unsigned int totalSLl = 0;
-		unsigned int totalChunks = 0;
-
-		for( int lcs_x = 0; lcs_x < ls; lcs_x++ )
-			for( int lcs_z = 0; lcs_z < ls; lcs_z++ )
-			{
-				if( Level::reallyHasChunk(lcs_x - ( ls / 2), lcs_z - ( ls / 2 ) ) )
-				{
-					LevelChunk *lc = Level::getChunk(lcs_x - ( ls / 2), lcs_z - ( ls / 2 ));
-					totalChunks++;
-					totalBLu += lc->getBlockLightPlanesUpper();
-					totalBLl += lc->getBlockLightPlanesLower();
-					totalSLu += lc->getSkyLightPlanesUpper();
-					totalSLl += lc->getSkyLightPlanesLower();
-				}
-			}
-			if( totalChunks )
-			{
-				MEMORYSTATUS memStat;
-				GlobalMemoryStatus(&memStat);
-
-				unsigned int totalBL = totalBLu + totalBLl;
-				unsigned int totalSL = totalSLu + totalSLl;
-				printf("%d: %d chunks, %d BL (%d + %d), %d SL (%d + %d ) (out of %d) - total %d %% (%dMB mem free)\n",
-					dimension->id, totalChunks, totalBL, totalBLu, totalBLl, totalSL, totalSLu, totalSLl, totalChunks * 256, ( 100 * (totalBL + totalSL) ) / ( totalChunks * 256 * 2),memStat.dwAvailPhys/(1024*1024) );
-			}
-	}
-	updateTick++;
-
-#endif
-
-#ifdef DATA_COMPRESSION_STATS
-	static int updateTick = 0;
-
-	if( ( updateTick % 60 ) == 0 )
-	{
-		unsigned int totalData = 0;
-		unsigned int totalChunks = 0;
-
-		for( int lcs_x = 0; lcs_x < ls; lcs_x++ )
-			for( int lcs_z = 0; lcs_z < ls; lcs_z++ )
-			{
-				if( Level::reallyHasChunk(lcs_x - ( ls / 2), lcs_z - ( ls / 2 ) ) )
-				{
-					LevelChunk *lc = Level::getChunk(lcs_x - ( ls / 2), lcs_z - ( ls / 2 ));
-					totalChunks++;
-					totalData += lc->getDataPlanes();
-				}
-			}
-			if( totalChunks )
-			{
-				MEMORYSTATUS memStat;
-				GlobalMemoryStatus(&memStat);
-
-				printf("%d: %d chunks, %d data (out of %d) - total %d %% (%dMB mem free)\n",
-					dimension->id, totalChunks, totalData, totalChunks * 128, ( 100 * totalData)/ ( totalChunks * 128),memStat.dwAvailPhys/(1024*1024) );
-			}
-	}
-	updateTick++;
-
-#endif
 
 #ifdef BLOCK_COMPRESSION_STATS
 	static int updateTick = 0;

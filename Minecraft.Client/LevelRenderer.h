@@ -7,9 +7,6 @@
 #include "../Minecraft.World/Level.h"
 #include "ResourceLocation.h"
 #include <xmcore.h>
-#ifdef __PS3__
-#include "C4JSpursJob.h"
-#endif
 class MultiPlayerLevel;
 class Textures;
 class Chunk;
@@ -119,14 +116,6 @@ public:
 	void tileChanged(int x, int y, int z);
 	void tileLightChanged(int x, int y, int z);
 	void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1, Level *level);	// 4J - added level param
-
-#ifdef __PS3__
-	void cull_SPU(int playerIndex, Culler *culler, float a);
-	void waitForCull_SPU();
-	C4JSpursJobQueue::Port* m_jobPort_CullSPU;
-	C4JSpursJobQueue::Port* m_jobPort_FindNearestChunk;
-	bool	m_bSPUCullStarted[4];
-#endif // __PS3__
 	void cull(Culler *culler, float a);
 	void playStreamingMusic(const wstring& name, int x, int y, int z);
 	void playSound(int iSound, double x, double y, double z, float volume, float pitch, float fSoundClipDist=16.0f);

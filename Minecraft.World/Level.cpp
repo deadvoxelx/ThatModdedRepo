@@ -911,26 +911,27 @@ bool Level::setTileAndData(int x, int y, int z, int tile, int data, int updateFl
 	if (y >= maxBuildHeight) return false;
 	LevelChunk *c = getChunk(x >> 4, z >> 4);
 
-	int oldTile = 0;
-	if ((updateFlags & Tile::UPDATE_NEIGHBORS) != 0)
-	{
-		oldTile = c->getTile(x & 15, y, z & 15);
-	}
+	int oldTile = c->getTile(x & 15, y, z & 15);
 	bool result;
 #ifndef _CONTENT_PACKAGE
-	int old = c->getTile(x & 15, y, z & 15);
+	int old = oldTile;
 	int olddata = c->getData( x & 15, y, z & 15);
 #endif
 	result = c->setTileAndData(x & 15, y, z & 15, tile, data);
 	if( updateFlags != Tile::UPDATE_INVISIBLE_NO_LIGHT)
 	{
+		const int oldId = oldTile & Tile::TILE_NUM_MASK;
+		const int newId = tile & Tile::TILE_NUM_MASK;
+		if( ( oldId != newId ) && ( ( Tile::lightBlock[oldId] != Tile::lightBlock[newId] ) || ( Tile::lightEmission[oldId] != Tile::lightEmission[newId] ) ) )
+		{
 #ifndef _CONTENT_PACKAGE
-		PIXBeginNamedEvent(0,"Checking light %d %d %d",x,y,z);
-		PIXBeginNamedEvent(0,"was %d, %d now %d, %d",old,olddata,tile,data);
+			PIXBeginNamedEvent(0,"Checking light %d %d %d",x,y,z);
+			PIXBeginNamedEvent(0,"was %d, %d now %d, %d",old,olddata,tile,data);
 #endif
-		checkLight(x, y, z);
-		PIXEndNamedEvent();
-		PIXEndNamedEvent();
+			checkLight(x, y, z);
+			PIXEndNamedEvent();
+			PIXEndNamedEvent();
+		}
 	}
 	if (result)
 	{
@@ -1877,9 +1878,11 @@ AABBList *Level::getCubes(shared_ptr<Entity> source, AABB *box, bool noEntities/
 			{
 				if (hasChunkAt(x, 64, z))
 				{
+					LevelChunk *lc = getChunkAt(x, z);
 					for (int y = y0 - 1; y < y1; y++)
 					{
-						Tile *tile = Tile::tiles[getTile(x, y, z)];
+						if (y < minBuildHeight || y >= maxBuildHeight) continue;
+						Tile *tile = Tile::tiles[lc->getTile(x & 15, y, z & 15)];
 						if (tile != nullptr)
 						{
 							tile->addAABBs(this, x, y, z, box, &boxes, source);

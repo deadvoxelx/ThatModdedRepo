@@ -55,9 +55,6 @@
 #else
 #include "Common/UI/UI.h"
 #endif
-#ifdef __PS3__
-#include "PS3/Network/SonyVoiceChat.h"
-#endif
 #include "DLCTexturePack.h"
 
 #ifdef _WINDOWS64
@@ -1370,12 +1367,6 @@ void ClientConnection::handleBlockRegionUpdate(shared_ptr<BlockRegionUpdatePacke
 	if( dimensionLevel )
 	{
 		PIXBeginNamedEvent(0,"Handle block region update");
-
-		if(packet->bIsFullChunk && packet->ys == 0)
-		{
-			app.DebugPrintf("[BRUP-CLIENT] *** EMPTY FULL CHUNK received at (%d,%d)! Buffer length=%d\n",
-				packet->x>>4, packet->z>>4, packet->buffer.length);
-		}
 
 		int y1 = packet->y + packet->ys;
 		if(packet->bIsFullChunk)

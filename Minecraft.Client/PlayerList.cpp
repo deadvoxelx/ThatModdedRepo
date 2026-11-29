@@ -19,6 +19,7 @@
 #include "../RubyLauncher/Registry/Dimension/DimensionRegistry.h"
 #include "../RubyLauncher/Registry/Dimension/PortalRegistry.h"
 #include "../Minecraft.World/ArrayWithLength.h"
+#include "../Minecraft.World/DimensionSlots.h"
 #include "../Minecraft.World/net.minecraft.network.packet.h"
 #include "../Minecraft.World/net.minecraft.network.h"
 #include "Windows64/Windows64_Xuid.h"
@@ -1236,7 +1237,7 @@ void PlayerList::tick()
 	LeaveCriticalSection(&m_kickPlayersCS);
 
 	// Check our receiving players, and if they are dead see if we can replace them
-	for(unsigned int dim = 0; dim < 6; ++dim)
+	for(unsigned int dim = 0; dim < receiveAllPlayers.size(); ++dim)
 	{
 		for(unsigned int i = 0; i < receiveAllPlayers[dim].size(); ++i)
 		{
@@ -1681,28 +1682,42 @@ shared_ptr<ServerPlayer> PlayerList::findAlivePlayerOnSystem(shared_ptr<ServerPl
 	return nullptr;
 }
 
+vector<shared_ptr<ServerPlayer> > *PlayerList::receivingListForDimension(int dimension)
+{
+	const int index = DimensionSlots::indexOf(dimension);
+	if( index < 0 )
+	{
+		app.DebugPrintf("PlayerList: dimension %d has no level slot, skipping receiving list\n", dimension);
+		return nullptr;
+	}
+	if( index >= static_cast<int>(receiveAllPlayers.size()) )
+	{
+		receiveAllPlayers.resize(static_cast<size_t>(index) + 1);
+	}
+	return &receiveAllPlayers[index];
+}
+
 void PlayerList::removePlayerFromReceiving(shared_ptr<ServerPlayer> player, bool usePlayerDimension /*= true*/, int dimension /*= 0*/)
 {
-	int dimIndex, playerDim;
-	dimIndex = playerDim = usePlayerDimension ? player->dimension : dimension;
-	if( dimIndex == -1 ) dimIndex = 1;
-	else if( dimIndex == 1) dimIndex = 2;
-	else if( dimIndex == 2) dimIndex = 3;
-	else if( dimIndex == 3) dimIndex = 4;
-	else if( dimIndex == 4) dimIndex = 5;
+	const int playerDim = usePlayerDimension ? player->dimension : dimension;
+	vector<shared_ptr<ServerPlayer> > *receivingPlayers = receivingListForDimension(playerDim);
+	if( receivingPlayers == nullptr )
+	{
+		return;
+	}
 
 #ifndef _CONTENT_PACKAGE
-	app.DebugPrintf("Requesting remove player %ls as primary in dimension %d\n", player->name.c_str(), dimIndex);
+	app.DebugPrintf("Requesting remove player %ls as primary in dimension %d\n", player->name.c_str(), playerDim);
 #endif
 	bool playerRemoved = false;
 
-    auto it = find(receiveAllPlayers[dimIndex].begin(), receiveAllPlayers[dimIndex].end(), player);
-    if( it != receiveAllPlayers[dimIndex].end() )
+	auto it = find(receivingPlayers->begin(), receivingPlayers->end(), player);
+	if( it != receivingPlayers->end() )
 	{
 #ifndef _CONTENT_PACKAGE
-		app.DebugPrintf("Remove: Removing player %ls as primary in dimension %d\n", player->name.c_str(), dimIndex);
+		app.DebugPrintf("Remove: Removing player %ls as primary in dimension %d\n", player->name.c_str(), playerDim);
 #endif
-		receiveAllPlayers[dimIndex].erase(it);
+		receivingPlayers->erase(it);
 		playerRemoved = true;
 	}
 
@@ -1720,9 +1735,9 @@ void PlayerList::removePlayerFromReceiving(shared_ptr<ServerPlayer> player, bool
 				)
 			{
 #ifndef _CONTENT_PACKAGE
-				app.DebugPrintf("Remove: Adding player %ls as primary in dimension %d\n", newPlayer->name.c_str(), dimIndex);
+				app.DebugPrintf("Remove: Adding player %ls as primary in dimension %d\n", newPlayer->name.c_str(), playerDim);
 #endif
-				receiveAllPlayers[dimIndex].push_back( newPlayer );
+				receivingPlayers->push_back( newPlayer );
 				break;
 			}
 		}
@@ -1740,14 +1755,13 @@ void PlayerList::removePlayerFromReceiving(shared_ptr<ServerPlayer> player, bool
 
 			if( checkingPlayer )
 			{
-				int newPlayerDim = 0;
-				if( newPlayer->dimension == -1 ) newPlayerDim = 1;
-				else if( newPlayer->dimension == 1) newPlayerDim = 2;
-				else if( newPlayer->dimension == 2) newPlayerDim = 3;
-				else if( newPlayer->dimension == 3) newPlayerDim = 4;
-				else if( newPlayer->dimension == 4) newPlayerDim = 5;
+				vector<shared_ptr<ServerPlayer> > *newPlayerReceiving = receivingListForDimension(newPlayer->dimension);
+				if( newPlayerReceiving == nullptr )
+				{
+					continue;
+				}
 				bool foundPrimary = false;
-				for(auto& primaryPlayer : receiveAllPlayers[newPlayerDim])
+				for(auto& primaryPlayer : *newPlayerReceiving)
 				{
 					INetworkPlayer *primPlayer = primaryPlayer->connection->getNetworkPlayer();
 					if(primPlayer != nullptr && checkingPlayer->IsSameSystem( primPlayer ) )
@@ -1759,9 +1773,9 @@ void PlayerList::removePlayerFromReceiving(shared_ptr<ServerPlayer> player, bool
 				if(!foundPrimary)
 				{
 #ifndef _CONTENT_PACKAGE
-					app.DebugPrintf("Remove: Adding player %ls as primary in dimension %d\n", newPlayer->name.c_str(), newPlayerDim);
+					app.DebugPrintf("Remove: Adding player %ls as primary in dimension %d\n", newPlayer->name.c_str(), newPlayer->dimension);
 #endif
-					receiveAllPlayers[newPlayerDim].push_back( newPlayer );
+					newPlayerReceiving->push_back( newPlayer );
 				}
 			}
 		}
@@ -1770,12 +1784,12 @@ void PlayerList::removePlayerFromReceiving(shared_ptr<ServerPlayer> player, bool
 
 void PlayerList::addPlayerToReceiving(shared_ptr<ServerPlayer> player)
 {
-	int playerDim = 0;
-	if( player->dimension == -1 ) playerDim = 1;
-	else if( player->dimension == 1) playerDim = 2;
-	else if( player->dimension == 2) playerDim = 3;
-	else if( player->dimension == 3) playerDim = 4;
-	else if( player->dimension == 4) playerDim = 5;
+	const int playerDim = player->dimension;
+	vector<shared_ptr<ServerPlayer> > *receivingPlayers = receivingListForDimension(playerDim);
+	if( receivingPlayers == nullptr )
+	{
+		return;
+	}
 
 #ifndef _CONTENT_PACKAGE
 	app.DebugPrintf("Requesting add player %ls as primary in dimension %d\n", player->name.c_str(), playerDim);
@@ -1794,7 +1808,7 @@ void PlayerList::addPlayerToReceiving(shared_ptr<ServerPlayer> player)
 	}
 	else
 	{
-		for(auto& oldPlayer : receiveAllPlayers[playerDim])
+		for(auto& oldPlayer : *receivingPlayers)
 		{
 			INetworkPlayer *checkingPlayer = oldPlayer->connection->getNetworkPlayer();
 			if(checkingPlayer != nullptr && checkingPlayer->IsSameSystem( thisPlayer ) )
@@ -1810,19 +1824,18 @@ void PlayerList::addPlayerToReceiving(shared_ptr<ServerPlayer> player)
 #ifndef _CONTENT_PACKAGE
 		app.DebugPrintf("Add: Adding player %ls as primary in dimension %d\n", player->name.c_str(), playerDim);
 #endif
-		receiveAllPlayers[playerDim].push_back( player );
+		receivingPlayers->push_back( player );
 	}
 }
 
 bool PlayerList::canReceiveAllPackets(shared_ptr<ServerPlayer> player)
 {
-	int playerDim = 0;
-	if( player->dimension == -1 ) playerDim = 1;
-	else if( player->dimension == 1) playerDim = 2;
-	else if( player->dimension == 2) playerDim = 3;
-	else if( player->dimension == 3) playerDim = 4;
-	else if( player->dimension == 4) playerDim = 5;
-	for(const auto& newPlayer : receiveAllPlayers[playerDim])
+	const vector<shared_ptr<ServerPlayer> > *receivingPlayers = receivingListForDimension(player->dimension);
+	if( receivingPlayers == nullptr )
+	{
+		return false;
+	}
+	for(const auto& newPlayer : *receivingPlayers)
 	{
 		if(newPlayer == player)
 		{

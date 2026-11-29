@@ -21,13 +21,7 @@ RubyFloatingIslandLevelSource::RubyFloatingIslandLevelSource(Level *level, int64
 	m_random = new Random(seed);
 	m_pprandom = new Random(seed);
 	m_lperlinNoise1 = new PerlinNoise(m_random, 16);
-	m_lperlinNoise2 = new PerlinNoise(m_random, 16);
 	m_perlinNoise1 = new PerlinNoise(m_random, 8);
-	m_perlinNoise2 = new PerlinNoise(m_random, 4);
-	m_perlinNoise3 = new PerlinNoise(m_random, 4);
-
-	m_scaleNoise = new PerlinNoise(m_random, 10);
-	m_depthNoise = new PerlinNoise(m_random, 16);
 }
 
 RubyFloatingIslandLevelSource::~RubyFloatingIslandLevelSource()
@@ -35,12 +29,7 @@ RubyFloatingIslandLevelSource::~RubyFloatingIslandLevelSource()
 	delete m_random;
 	delete m_pprandom;
 	delete m_lperlinNoise1;
-	delete m_lperlinNoise2;
 	delete m_perlinNoise1;
-	delete m_perlinNoise2;
-	delete m_perlinNoise3;
-	delete m_scaleNoise;
-	delete m_depthNoise;
 }
 
 void RubyFloatingIslandLevelSource::prepareHeights(int xOffs, int zOffs, byteArray blocks, unsigned short *tiles)
@@ -115,30 +104,15 @@ void RubyFloatingIslandLevelSource::prepareHeights(int xOffs, int zOffs, byteArr
 
 void RubyFloatingIslandLevelSource::buildSurfaces(int xOffs, int zOffs, byteArray blocks, unsigned short *tiles)
 {
-	const int waterHeight = Level::genDepth - 64;
-
-	const double s = 1 / 32.0;
-
-	doubleArray grassBuffer(16 * 16);
-	doubleArray sandBuffer(16 * 16);
-	doubleArray depthBuffer(16 * 16);
-
-	grassBuffer = m_perlinNoise2->getRegion(grassBuffer, xOffs * 16, zOffs * 16, 0, 16, 16, 1, s, s, 1);
-	sandBuffer = m_perlinNoise2->getRegion(sandBuffer, xOffs * 16, 109, zOffs * 16, 16, 1, 16, s, 1, s);
-	depthBuffer = m_perlinNoise3->getRegion(depthBuffer, xOffs * 16, zOffs * 16, 0, 16, 16, 1, s * 2, s * 2, s * 2);
-
 	for (int x = 0; x < 16; x++)
 	{
 		for (int z = 0; z < 16; z++)
 		{
-			const bool grass = (grassBuffer[x + z * 16] + m_random->nextDouble() * 0.2) > 0;
-			const bool sand = (sandBuffer[x + z * 16] + m_random->nextDouble() * 0.2) > 0;
-			const int runDepth = (int) (depthBuffer[x + z * 16] / 3 + 3 + m_random->nextDouble() * 0.25);
-
 			int run = -1;
+			const int runDepth = (int) (3.0 + m_random->nextDouble() * 0.25);
 
-			int top = m_stoneId;
-			int material = m_stoneId;
+			int top = m_surfaceId;
+			int material = m_fillerId;
 			const int base = m_stoneId;
 
 			for (int y = Level::genDepthMinusOne; y >= 0; y--)
@@ -160,15 +134,6 @@ void RubyFloatingIslandLevelSource::buildSurfaces(int xOffs, int zOffs, byteArra
 							top = 0;
 							material = base;
 						}
-						else if (y >= waterHeight - 16 && y <= waterHeight + 16)
-						{
-							top = m_stoneId;
-							material = m_stoneId;
-							if (sand) top = m_surfaceId;
-							if (sand) material = m_fillerId;
-							if (grass) top = m_surfaceId;
-							if (grass) material = m_stoneId;
-						}
 
 						run = runDepth;
 						placeTile(blocks, tiles, offs, top);
@@ -182,10 +147,6 @@ void RubyFloatingIslandLevelSource::buildSurfaces(int xOffs, int zOffs, byteArra
 			}
 		}
 	}
-
-	delete [] sandBuffer.data;
-	delete [] grassBuffer.data;
-	delete [] depthBuffer.data;
 }
 
 doubleArray RubyFloatingIslandLevelSource::getHeights(doubleArray buffer, int x, int y, int z, int xSize, int ySize, int zSize)
@@ -195,73 +156,43 @@ doubleArray RubyFloatingIslandLevelSource::getHeights(doubleArray buffer, int x,
 		buffer = doubleArray(xSize * ySize * zSize);
 	}
 
-	double s = 1 * 684.412;
+	const double s = 1 * 1368.824;
 	const double hs = 1 * 684.412;
 
-	doubleArray pnr, ar, br, sr, dr;
-
-	sr = m_scaleNoise->getRegion(sr, x, z, xSize, zSize, 1.121, 1.121, 0.5);
-	dr = m_depthNoise->getRegion(dr, x, z, xSize, zSize, 200.0, 200.0, 0.5);
-
-	s *= 2;
+	doubleArray pnr, ar, br;
 
 	pnr = m_perlinNoise1->getRegion(pnr, x, y, z, xSize, ySize, zSize, s / 80.0, hs / 160.0, s / 80.0);
 	ar = m_lperlinNoise1->getRegion(ar, x, y, z, xSize, ySize, zSize, s, hs, s);
-	br = m_lperlinNoise2->getRegion(br, x, y, z, xSize, ySize, zSize, s, hs, s);
+	br = m_lperlinNoise1->getRegion(br, x, y, z, xSize, ySize, zSize, s, hs, s);
 
 	int p = 0;
-	int pp = 0;
 
 	for (int xx = 0; xx < xSize; xx++)
 	{
 		for (int zz = 0; zz < zSize; zz++)
 		{
-			double scale = ((sr[pp] + 256.0) / 512);
-			if (scale > 1) scale = 1;
-
-			double depth = (dr[pp] / 8000.0);
-			if (depth < 0) depth = -depth * 0.3;
-			depth = depth * 3.0 - 2.0;
-			if (depth > 1) depth = 1;
-			depth = depth / 8;
-			depth = 0;
-
-			if (scale < 0) scale = 0;
-			scale = scale + 0.5;
-			depth = depth * ySize / 16;
-
-			pp++;
-
-			const double yCenter = ySize / 2.0;
-
 			for (int yy = 0; yy < ySize; yy++)
 			{
-				double val = 0;
-				double yOffs = (yy - yCenter) * 8 / scale;
-				if (yOffs < 0) yOffs *= -1;
+				const double bb = ar[p] / 512.0;
+				const double cc = br[p] / 512.0;
 
-				const double bb = ar[p] / 512;
-				const double cc = br[p] / 512;
+				const double v = (pnr[p] / 10.0 + 1.0) / 2.0;
 
-				const double v = (pnr[p] / 10 + 1) / 2;
+				double val;
 				if (v < 0) val = bb;
 				else if (v > 1) val = cc;
 				else val = bb + (cc - bb) * v;
-				val -= 8;
-				val -= yOffs * 0.05;
 
-				int r = 2;
-				if (yy > ySize / 2 - r)
+				val -= 8.0;
+
+				if (yy > 1)
 				{
-					double slide = (yy - (ySize / 2 - r)) / 64.0f;
-					if (slide < 0) slide = 0;
-					if (slide > 1) slide = 1;
-					val = val * (1 - slide) + -3000 * slide;
+					const double slide = (yy - 1) / 31.0f;
+					val = val * (1 - slide) + -30 * slide;
 				}
-				r = 8;
-				if (yy < r)
+				if (yy < 8)
 				{
-					const double slide = (r - yy) / (r - 1.0f);
+					const double slide = (8 - yy) / (8 - 1.0f);
 					val = val * (1 - slide) + -30 * slide;
 				}
 
@@ -274,8 +205,6 @@ doubleArray RubyFloatingIslandLevelSource::getHeights(doubleArray buffer, int x,
 	delete [] pnr.data;
 	delete [] ar.data;
 	delete [] br.data;
-	delete [] sr.data;
-	delete [] dr.data;
 
 	return buffer;
 }
@@ -341,6 +270,25 @@ void RubyFloatingIslandLevelSource::postProcess(ChunkSource *parent, int xt, int
 
 		LakeFeature calmWater(Tile::calmWater_Id);
 		calmWater.place(m_level, m_pprandom, x, y, z);
+	}
+
+	const int sx = xo + 8;
+	const int sz = zo + 8;
+	for (int x = 0; x < 16; x++)
+	{
+		for (int z = 0; z < 16; z++)
+		{
+			const int y = m_level->getTopRainBlock(sx + x, sz + z);
+
+			if (m_level->shouldFreezeIgnoreNeighbors(sx + x, y - 1, sz + z))
+			{
+				m_level->setTileAndData(sx + x, y - 1, sz + z, Tile::ice_Id, 0, Tile::UPDATE_CLIENTS);
+			}
+			if (m_level->shouldSnow(sx + x, y, sz + z))
+			{
+				m_level->setTileAndData(sx + x, y, sz + z, Tile::topSnow_Id, 0, Tile::UPDATE_CLIENTS);
+			}
+		}
 	}
 
 	HeavyTile::instaFall = false;

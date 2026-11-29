@@ -76,9 +76,7 @@ void MinecraftWorld_RunStaticCtors()
 	SharedConstants::staticCtor();
 
 	ServerLevel::staticCtor();
-	SparseLightStorage::staticCtor();
 	CompressedTileStorage::staticCtor();
-	SparseDataStorage::staticCtor();
 	McRegionChunkStorage::staticCtor();
 	Villager::staticCtor();
 	GameType::staticCtor();

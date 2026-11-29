@@ -3,7 +3,6 @@
 
 class ImprovedNoise : public Synth
 {
-	friend class PerlinNoise_SPU;
 private:
     int *p;
 

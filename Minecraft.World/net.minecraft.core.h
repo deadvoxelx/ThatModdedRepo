@@ -8,7 +8,6 @@
 #include "DefaultDispenseItemBehavior.h"
 #include "AbstractProjectileDispenseBehavior.h"
 #include "ItemDispenseBehaviors.h"
-#include "FacingEnum.h"
 #include "LocatableSource.h"
 #include "Location.h"
 #include "Position.h"

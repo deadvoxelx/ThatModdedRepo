@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Facing.h"
 
 #include "AbstractProjectileDispenseBehavior.h"
 #include "DispenserTile.h"
@@ -16,13 +17,13 @@ shared_ptr<ItemInstance> AbstractProjectileDispenseBehavior::execute(BlockSource
 	}
 
 	Position *position = DispenserTile::getDispensePosition(source);
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 
 	shared_ptr<Projectile> projectile = getProjectile(world, position);
 
 	delete position;
 
-	projectile->shoot(facing->getStepX(), facing->getStepY() + .1f, facing->getStepZ(), getPower(), getUncertainty());
+	projectile->shoot(Facing::STEP_X[facing], Facing::STEP_Y[facing] + .1f, Facing::STEP_Z[facing], getPower(), getUncertainty());
 	world->addEntity(dynamic_pointer_cast<Entity>(projectile));
 
 	dispensed->remove(1);

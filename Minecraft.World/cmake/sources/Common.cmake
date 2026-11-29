@@ -215,8 +215,6 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_CORE
   "${CMAKE_CURRENT_SOURCE_DIR}/DefaultDispenseItemBehavior.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/DispenseItemBehavior.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/DispenseItemBehavior.h"
-  "${CMAKE_CURRENT_SOURCE_DIR}/FacingEnum.cpp"
-  "${CMAKE_CURRENT_SOURCE_DIR}/FacingEnum.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/ItemDispenseBehaviors.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/ItemDispenseBehaviors.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/LocatableSource.h"

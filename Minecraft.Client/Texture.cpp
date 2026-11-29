@@ -4,16 +4,6 @@
 #include "TextureManager.h"
 #include "Texture.h"
 
-#ifdef __PS3__
-#include "PS3/SPU_Tasks/Texture_blit/Texture_blit.h"
-#include "C4JSpursJob.h"
-static const int sc_maxTextureBlits = 256;
-static Texture_blit_DataIn g_textureBlitDataIn[sc_maxTextureBlits] __attribute__((__aligned__(16)));
-static int g_currentTexBlit = 0;
-C4JSpursJobQueue::Port* g_texBlitJobQueuePort;
-// #define DISABLE_SPU_CODE
-#endif //__PS3__
-
 #define MAX_MIP_LEVELS 5
 
 Texture::Texture(const wstring &name, int mode, int width, int height, int depth, int wrapMode, int format, int minFilter, int magFilter, bool mipMap)
@@ -23,10 +13,6 @@ Texture::Texture(const wstring &name, int mode, int width, int height, int depth
 
 void Texture::_init(const wstring &name, int mode, int width, int height, int depth, int wrapMode, int format, int minFilter, int magFilter, bool mipMap)
 {
-#ifdef __PS3__
-	if(g_texBlitJobQueuePort == nullptr)
-		g_texBlitJobQueuePort = new C4JSpursJobQueue::Port("C4JSpursJob_Texture_blit");
-#endif
 	this->name = name;
 	this->mode = mode;
 	this->width = width;
@@ -396,35 +382,7 @@ void Texture::blit(int x, int y, Texture *source, bool rotated)
 		data[level]->position(0);
 		srcBuffer->position(0);
 
-#if defined __PS3__ && !defined DISABLE_SPU_CODE
-		if(g_texBlitJobQueuePort->hasCompleted())
-		{
-			// all outstanding blits have completed, so reset to the start of the blit list
-			g_currentTexBlit = 0;
-		}
-		Texture_blit_DataIn& dataIn = g_textureBlitDataIn[g_currentTexBlit];
-		g_currentTexBlit++;
-		if(g_currentTexBlit >= sc_maxTextureBlits)
-		{
-			app.DebugPrintf("ran out of tex blit slots, stalling for completion\n");
-			g_texBlitJobQueuePort->waitForCompletion();
-			g_currentTexBlit = 0;
-		}
-		dataIn.pSrcData = srcBuffer->getBuffer();
-		dataIn.pDstData = data[level]->getBuffer();
-		dataIn.yy = yy;
-		dataIn.xx = xx;
-		dataIn.hh = hh;
-		dataIn.ww = ww;
-		dataIn.shh = shh;
-		dataIn.sww = sww;
-		dataIn.rotated = rotated;
-
-		C4JSpursJob_Texture_blit blitJob(&dataIn);
-		g_texBlitJobQueuePort->submitJob(&blitJob);
-// 		p.waitForCompletion();
-
-#elif __PSVITA__
+#ifdef __PSVITA__
 		unsigned int *src = (unsigned int *) srcBuffer->getBuffer();
 		unsigned int *dst = (unsigned int *) data[level]->getBuffer();
 
@@ -461,35 +419,29 @@ void Texture::blit(int x, int y, Texture *source, bool rotated)
 		}
 #else
 
-		for (int srcY = 0; srcY < shh; srcY++)
+		const byte *srcBytes = srcBuffer->getBuffer();
+		byte *dstBytes = data[level]->getBuffer();
+
+		if (!rotated)
 		{
-			int dstY = yy + srcY;
-			int srcLine = srcY * sww * 4;
-			int dstLine = dstY * ww * 4;
-
-			if (rotated)
+			for (int srcY = 0; srcY < shh; srcY++)
 			{
-				dstY = yy + (shh - srcY);
-			}
-
-			for (int srcX = 0; srcX < sww; srcX++)
-			{
-				int dstPos = dstLine + (srcX + xx) * 4;
-				int srcPos = srcLine + srcX * 4;
-
-				if (rotated)
-				{
-					dstPos = (xx + srcX * ww * 4) + dstY * 4;
-				}
-
-				data[level]->put(dstPos + 0, srcBuffer->get(srcPos + 0));
-				data[level]->put(dstPos + 1, srcBuffer->get(srcPos + 1));
-				data[level]->put(dstPos + 2, srcBuffer->get(srcPos + 2));
-				data[level]->put(dstPos + 3, srcBuffer->get(srcPos + 3));
+				int dstY = yy + srcY;
+				memcpy(dstBytes + (dstY * ww + xx) * 4, srcBytes + srcY * sww * 4, sww * 4);
 			}
 		}
-		// Don't delete this, as it belongs to the source texture
-		//delete srcBuffer;
+		else
+		{
+			for (int srcY = 0; srcY < shh; srcY++)
+			{
+				int dstY = yy + (shh - srcY);
+				int srcLine = srcY * sww * 4;
+				for (int srcX = 0; srcX < sww; srcX++)
+				{
+					memcpy(dstBytes + ((xx + srcX * ww) + dstY) * 4, srcBytes + srcLine + srcX * 4, 4);
+				}
+			}
+		}
 #endif
 		data[level]->position(ww * hh * 4);
 	}
@@ -502,45 +454,6 @@ void Texture::blit(int x, int y, Texture *source, bool rotated)
 	{
 		updated = false;
 	}
-}
-
-void Texture::transferFromBuffer(intArray buffer)
-{
-	if (depth == 1)
-	{
-		return;
-	}
-
-// #ifdef __PS3__
-// 	int byteRemapRGBA[] = { 3, 0, 1, 2 };
-// 	int byteRemapBGRA[] = { 3, 2, 1, 0 };
-// #else
-	int byteRemapRGBA[] = { 0, 1, 2, 3 };
-	int byteRemapBGRA[] = { 2, 1, 0, 3 };
-// #endif
-	int *byteRemap = ((format == TFMT_BGRA) ? byteRemapBGRA : byteRemapRGBA);
-
-	for (int z = 0; z < depth; z++)
-	{
-		int plane = z * height * width * 4;
-		for (int y = 0; y < height; y++)
-		{
-			int column = plane + y * width * 4;
-			for (int x = 0; x < width; x++)
-			{
-				int texel = column + x * 4;
-				data[0]->position(0);
-				data[0]->put(texel + byteRemap[0], static_cast<byte>((buffer[texel >> 2] >> 24) & 0xff));
-				data[0]->put(texel + byteRemap[1], static_cast<byte>((buffer[texel >> 2] >> 16) & 0xff));
-				data[0]->put(texel + byteRemap[2], static_cast<byte>((buffer[texel >> 2] >> 8) & 0xff));
-				data[0]->put(texel + byteRemap[3], static_cast<byte>((buffer[texel >> 2] >> 0) & 0xff));
-			}
-		}
-	}
-
-	data[0]->position(width * height * depth * 4);
-
-	updateOnGPU();
 }
 
 void Texture::transferFromImage(BufferedImage *image)
