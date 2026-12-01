@@ -111,6 +111,7 @@ public:
 	void renderHit(shared_ptr<Player> player, HitResult *h, int mode, shared_ptr<ItemInstance> inventoryItem, float a);
 	void renderDestroyAnimation(Tesselator *t, shared_ptr<Player> player, float a);
 	void renderHitOutline(shared_ptr<Player> player, HitResult *h, int mode, float a);
+	void renderOreOutlines(shared_ptr<Player> player, float a);
 	void render(AABB *b);
 	void setDirty(int x0, int y0, int z0, int x1, int y1, int z1, Level *level);		// 4J - added level param
 	void tileChanged(int x, int y, int z);

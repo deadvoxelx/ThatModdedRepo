@@ -2638,6 +2638,94 @@ void LevelRenderer::renderHitOutline(shared_ptr<Player> player, HitResult *h, in
 	}
 }
 
+static bool isOreTile(int tileId)
+{
+	if (tileId <= 0) return false;
+	return tileId == Tile::coalOre->id || tileId == Tile::ironOre->id || tileId == Tile::goldOre->id || tileId == Tile::diamondOre->id || tileId == Tile::redStoneOre->id || tileId == Tile::redStoneOre_lit->id || tileId == Tile::lapisOre->id || tileId == Tile::emeraldOre->id
+		|| tileId == Tile::netherQuartz_Id || tileId == Tile::netherDiamond_Id || tileId == Tile::netherGold_Id || tileId == Tile::nethaniumOre_Id
+		|| tileId == Tile::ambrosiumOre_Id || tileId == Tile::zaniteOre_Id || tileId == Tile::gravititeOre_Id
+		|| tileId == Tile::endoriumOre_Id;
+}
+
+static void oreOutlineVertex(Tesselator *t, double x, double y, double z)
+{
+	t->vertex(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
+}
+
+static void oreOutlineBox(Tesselator *t, double x0, double y0, double z0, double x1, double y1, double z1)
+{
+	oreOutlineVertex(t, x0, y0, z0); oreOutlineVertex(t, x1, y0, z0);
+	oreOutlineVertex(t, x1, y0, z0); oreOutlineVertex(t, x1, y0, z1);
+	oreOutlineVertex(t, x1, y0, z1); oreOutlineVertex(t, x0, y0, z1);
+	oreOutlineVertex(t, x0, y0, z1); oreOutlineVertex(t, x0, y0, z0);
+
+	oreOutlineVertex(t, x0, y1, z0); oreOutlineVertex(t, x1, y1, z0);
+	oreOutlineVertex(t, x1, y1, z0); oreOutlineVertex(t, x1, y1, z1);
+	oreOutlineVertex(t, x1, y1, z1); oreOutlineVertex(t, x0, y1, z1);
+	oreOutlineVertex(t, x0, y1, z1); oreOutlineVertex(t, x0, y1, z0);
+
+	oreOutlineVertex(t, x0, y0, z0); oreOutlineVertex(t, x0, y1, z0);
+	oreOutlineVertex(t, x1, y0, z0); oreOutlineVertex(t, x1, y1, z0);
+	oreOutlineVertex(t, x1, y0, z1); oreOutlineVertex(t, x1, y1, z1);
+	oreOutlineVertex(t, x0, y0, z1); oreOutlineVertex(t, x0, y1, z1);
+}
+
+void LevelRenderer::renderOreOutlines(shared_ptr<Player> player, float a)
+{
+	int iPad = mc->player->GetXboxPad();
+
+	if ( app.GetGameSettings(iPad,eGameSetting_DisplayHUD)==0 ) return;
+
+	Level *lvl = level[iPad];
+	if (lvl == nullptr || player == nullptr) return;
+
+	const int radius = 16;
+	const double ss = 0.002;
+
+	double xo = player->xOld + (player->x - player->xOld) * a;
+	double yo = player->yOld + (player->y - player->yOld) * a;
+	double zo = player->zOld + (player->z - player->zOld) * a;
+
+	int px = static_cast<int>(Mth::floor(player->x));
+	int py = static_cast<int>(Mth::floor(player->y));
+	int pz = static_cast<int>(Mth::floor(player->z));
+
+	int y0 = py - radius;
+	if (y0 < 0) y0 = 0;
+	int y1 = py + radius;
+	int highest = lvl->getHeight() - 1;
+	if (y1 > highest) y1 = highest;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glColor4f(1, 1, 1, 0.4f);
+	glLineWidth(2.0f);
+	glDisable(GL_TEXTURE_2D);
+	glDepthMask(false);
+	glDisable(GL_DEPTH_TEST);
+
+	t->begin(GL_LINES);
+	for (int x = px - radius; x <= px + radius; ++x)
+	{
+		for (int z = pz - radius; z <= pz + radius; ++z)
+		{
+			for (int y = y0; y <= y1; ++y)
+			{
+				if (!isOreTile(lvl->getTile(x, y, z))) continue;
+				oreOutlineBox(t, x - xo - ss, y - yo - ss, z - zo - ss, x + 1 - xo + ss, y + 1 - yo + ss, z + 1 - zo + ss);
+			}
+		}
+	}
+	t->end();
+
+	glEnable(GL_DEPTH_TEST);
+	glDepthMask(true);
+	glEnable(GL_TEXTURE_2D);
+	glDisable(GL_BLEND);
+}
+
 void LevelRenderer::render(AABB *b)
 {
 	Tesselator *t = Tesselator::getInstance();

@@ -10,6 +10,7 @@ using namespace std;
 #include "net.minecraft.stats.h"
 #include "TileItem.h"
 #include "Facing.h"
+#include "AABB.h"
 
 // 4J-PB - for the debug option of not removing items
 #include <xuiresource.h>
@@ -20,6 +21,17 @@ TileItem::TileItem(int id) : Item(id)
 {
 	this->tileId = id + 512;
 	itemIcon = nullptr;
+}
+
+static bool tileWouldSitInsidePlayer(Level *level, int tileId, int x, int y, int z, shared_ptr<Player> player)
+{
+	if (player == nullptr || player->bb == nullptr) return false;
+
+	Tile *tile = Tile::tiles[tileId];
+	if (tile == nullptr || tile->material == nullptr || !tile->material->blocksMotion()) return false;
+
+	AABB *target = tile->getAABB(level, x, y, z);
+	return target != nullptr && player->bb->intersects(target);
 }
 
 int TileItem::getTileId() 
@@ -69,6 +81,7 @@ bool TileItem::useOn(shared_ptr<ItemInstance> instance, shared_ptr<Player> playe
 	if (instance->count == 0) return false;
 	if (!player->mayUseItemAt(x, y, z, face, instance)) return false;
 
+	if (tileWouldSitInsidePlayer(level, tileId, x, y, z, player)) return false;
 
 	if (y == Level::maxBuildHeight - 1 && Tile::tiles[tileId]->material->isSolid()) return false;
 
@@ -177,6 +190,8 @@ bool TileItem::mayPlace(Level *level, int x, int y, int z, int face, shared_ptr<
 		if (face == 4) x--;
 		if (face == 5) x++;
 	}
+
+	if (tileWouldSitInsidePlayer(level, getTileId(), x, y, z, player)) return false;
 
 	return level->mayPlace(getTileId(), x, y, z, false, face, nullptr, item);
 }

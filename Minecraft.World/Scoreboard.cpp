@@ -2,6 +2,10 @@
 
 #include "Scoreboard.h"
 
+Scoreboard::~Scoreboard()
+{
+}
+
 Objective *Scoreboard::getObjective(const wstring &name)
 {
 	return nullptr;

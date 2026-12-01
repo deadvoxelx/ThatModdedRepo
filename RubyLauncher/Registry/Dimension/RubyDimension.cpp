@@ -1,4 +1,5 @@
 #include "RubyDimension.h"
+#include <cmath>
 #include "Registry/Biome/BiomeRegistry.h"
 #include "RubyLevelSource.h"
 #include "RubyUndergroundLevelSource.h"
@@ -69,6 +70,58 @@ bool RubyDimension::isValidSpawn(int x, int z) const
 bool RubyDimension::mayRespawn() const
 {
 	return m_definition.mayRespawn;
+}
+
+bool RubyDimension::hasGround()
+{
+	return m_definition.hasGround;
+}
+
+Vec3 *RubyDimension::getFogColor(float td, float a) const
+{
+	if (!m_definition.fogColor) return Dimension::getFogColor(td, a);
+
+	float br = static_cast<float>(cos(td * 6.283185307179586)) * 2 + 0.5f;
+	if (br < 0.0f) br = 0.0f;
+	if (br > 1.0f) br = 1.0f;
+
+	const unsigned int colour = *m_definition.fogColor;
+	float r = ((colour >> 16) & 0xff) / 255.0f;
+	float g = ((colour >> 8) & 0xff) / 255.0f;
+	float b = (colour & 0xff) / 255.0f;
+	r *= br * 0.94f + 0.06f;
+	g *= br * 0.94f + 0.06f;
+	b *= br * 0.91f + 0.09f;
+
+	return Vec3::newTemp(r, g, b);
+}
+
+float RubyDimension::getCloudHeight()
+{
+	if (m_definition.cloudHeight) return *m_definition.cloudHeight;
+
+	return Dimension::getCloudHeight();
+}
+
+bool RubyDimension::isFoggyAt(int x, int z)
+{
+	return m_definition.isFoggy;
+}
+
+void RubyDimension::updateLightRamp()
+{
+	if (!m_definition.ambientLight)
+	{
+		Dimension::updateLightRamp();
+		return;
+	}
+
+	const float ambientLight = *m_definition.ambientLight;
+	for (int i = 0; i <= Level::MAX_BRIGHTNESS; i++)
+	{
+		float v = (1 - i / static_cast<float>(Level::MAX_BRIGHTNESS));
+		brightnessRamp[i] = ((1 - v) / (v * 3 + 1)) * (1 - ambientLight) + ambientLight;
+	}
 }
 
 Pos *RubyDimension::getSpawnPos()

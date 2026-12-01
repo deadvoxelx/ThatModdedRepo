@@ -2310,7 +2310,7 @@ ServerLevel *MinecraftServer::getLevel(int dimension)
 	const int index = DimensionSlots::indexOf(dimension);
 	if (index >= 0 && index < static_cast<int>(levels.length)) return levels[index];
 
-	return levels[0];
+	return nullptr;
 }
 
 // 4J added

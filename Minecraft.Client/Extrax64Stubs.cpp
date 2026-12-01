@@ -311,7 +311,7 @@ IQNetPlayer* IQNet::GetPlayerByIndex(DWORD dwPlayerIndex)
 	DWORD found = 0;
 	for (DWORD i = 0; i < s_playerCount; i++)
 	{
-		if (Win64_IsActivePlayer(&m_player[i], i))
+		if (m_player[i].GetCustomDataValue() != 0)
 		{
 			if (found == dwPlayerIndex) return &m_player[i];
 			found++;
@@ -345,7 +345,7 @@ DWORD IQNet::GetPlayerCount()
 	DWORD count = 0;
 	for (DWORD i = 0; i < s_playerCount; i++)
 	{
-		if (Win64_IsActivePlayer(&m_player[i], i)) count++;
+		if (m_player[i].GetCustomDataValue() != 0) count++;
 	}
 	return count;
 }

@@ -1835,6 +1835,20 @@ int APIENTRY _tWinMain(_In_ HINSTANCE hInstance,
 						f3ComboUsed = true;
 					}
 					break;
+
+				// ore outlines
+				case 'X':
+					if (pMinecraft->options && app.GetGameStarted())
+					{
+						pMinecraft->options->renderOreOutlines = !pMinecraft->options->renderOreOutlines;
+
+						const wstring msg = wstring(L"Ore outlines: ") + (pMinecraft->options->renderOreOutlines ? L"shown" : L"hidden");
+						const int primaryPad = ProfileManager.GetPrimaryPad();
+						if (pMinecraft->gui) pMinecraft->gui->addMessage(msg, primaryPad);
+
+						f3ComboUsed = true;
+					}
+					break;
 			}
 		}
 

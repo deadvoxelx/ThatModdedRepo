@@ -200,6 +200,9 @@ void AphalafBoss::tick()
 {
 	Monster::tick();
 
+	xd = 0.0f;
+	zd = 0.0f;
+
 	if (attackAnimationTick > 0) --attackAnimationTick;
 
 	shared_ptr<Player> range1 = level->getNearestAttackablePlayer(shared_from_this(), 12);

@@ -3692,6 +3692,31 @@ bool ClientConnection::isServerPacketListener()
 
 void ClientConnection::handlePlayerInfo(shared_ptr<PlayerInfoPacket> packet)
 {
+#ifdef _WINDOWS64
+	if (!packet->m_playerName.empty() && packet->m_networkSmallId >= 0 && packet->m_networkSmallId < MINECRAFT_NET_MAX_PLAYERS)
+	{
+		const BYTE smallId = static_cast<BYTE>(packet->m_networkSmallId);
+		IQNetPlayer *qnetPlayer = &IQNet::m_player[smallId];
+
+		shared_ptr<MultiplayerLocalPlayer> localPlayer = minecraft->localplayers[m_userIndex];
+		const bool isOwnPlayer = localPlayer != nullptr && localPlayer->entityId == packet->m_entityId;
+
+		if (!isOwnPlayer && qnetPlayer->GetCustomDataValue() == 0)
+		{
+			extern void Win64_SetupRemoteQNetPlayer(IQNetPlayer * player, BYTE smallId, bool isHost, bool isLocal);
+			Win64_SetupRemoteQNetPlayer(qnetPlayer, smallId, smallId == 0, false);
+			wcsncpy_s(qnetPlayer->m_gamertag, 32, packet->m_playerName.c_str(), _TRUNCATE);
+
+			extern CPlatformNetworkManagerStub *g_pPlatformNetworkManager;
+			g_pPlatformNetworkManager->NotifyPlayerJoined(qnetPlayer);
+		}
+		else if (!qnetPlayer->IsLocal() && _wcsicmp(qnetPlayer->m_gamertag, packet->m_playerName.c_str()) != 0)
+		{
+			wcsncpy_s(qnetPlayer->m_gamertag, 32, packet->m_playerName.c_str(), _TRUNCATE);
+		}
+	}
+#endif
+
 	unsigned int startingPrivileges = app.GetPlayerPrivileges(packet->m_networkSmallId);
 
 	INetworkPlayer *networkPlayer = g_NetworkManager.GetPlayerBySmallId(packet->m_networkSmallId);

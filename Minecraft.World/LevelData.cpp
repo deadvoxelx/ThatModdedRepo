@@ -10,6 +10,10 @@ LevelData::LevelData()
 {
 }
 
+LevelData::~LevelData()
+{
+}
+
 LevelData::LevelData(CompoundTag *tag)
 {
 	seed = tag->getLong(L"RandomSeed");

@@ -122,6 +122,7 @@ public:
 	float fov;
 	float gamma;
 	bool advancedTooltips;
+	bool renderOreOutlines;
 
 	void init();
 	void setKeybinds();
