@@ -37,13 +37,7 @@ using namespace DirectX;
 
 #endif
 
-#ifdef __PS3__
-
-#include "Ps3Types.h"
-#include "Ps3Stubs.h"
-#include "PS3Maths.h"
-
-#elif defined __ORBIS__
+#ifdef __ORBIS__
 #include <stdio.h>
 #include <stdlib.h>
 #include <scebase.h>
@@ -160,12 +154,6 @@ typedef XUID GameSessionUID;
 	#include "xbox/4JLibs/inc/4J_Render.h"
 	#include "xbox/4JLibs/inc/4J_xtms.h"
 	#include "xbox/4JLibs/inc/4J_Storage.h"
-#elif defined (__PS3__)
-
-	#include "PS3/4JLibs/inc/4J_Input.h"
-	#include "PS3/4JLibs/inc/4J_Profile.h"
-	#include "PS3/4JLibs/inc/4J_Render.h"
-	#include "PS3/4JLibs/inc/4J_Storage.h"
 #elif defined _DURANGO
 	#include "Durango/4JLibs/inc/4J_Input.h"
 	#include "Durango/4JLibs/inc/4J_Profile.h"
@@ -236,21 +224,6 @@ typedef XUID GameSessionUID;
 	#include "Xbox\Audio\SoundEngine.h"
 	#include "Xbox\Xbox_UIController.h"
 
-#elif defined (__PS3__)
-	#include "extraX64client.h"
-	#include "PS3\Sentient\MinecraftTelemetry.h"
-	#include "PS3\Sentient\DynamicConfigurations.h"
-	#include "PS3\Sentient\SentientTelemetryCommon.h"
-	#include "PS3Media\strings.h"
-	#include "PS3\PS3_App.h"
-	#include "PS3\GameConfig\Minecraft.spa.h"
-	#include "PS3Media\4J_strings.h"
-	#include "PS3\XML\ATGXmlParser.h"
-	#include "PS3\Social\SocialManager.h"
-	#include "Common/Audio/SoundEngine.h"
-	#include "PS3\Iggy\include\iggy.h"
-	#include "PS3\Iggy\gdraw\gdraw_ps3gcm.h"
-	#include "PS3\PS3_UIController.h"
 #elif defined _DURANGO
 	#include "Durango\Sentient\MinecraftTelemetry.h"
 	#include "DurangoMedia\strings.h"

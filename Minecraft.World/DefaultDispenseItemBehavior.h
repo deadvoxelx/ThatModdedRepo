@@ -1,7 +1,6 @@
 #pragma once
 #include "DispenseItemBehavior.h"
 
-class FacingEnum;
 class Position;
 
 class DefaultDispenseItemBehavior : public DispenseItemBehavior
@@ -29,12 +28,12 @@ protected:
 	virtual shared_ptr<ItemInstance> execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome);
 
 public:
-	static void spawnItem(Level *world, shared_ptr<ItemInstance> item, int accuracy, FacingEnum *facing, Position *position);
+	static void spawnItem(Level *world, shared_ptr<ItemInstance> item, int accuracy, int facing, Position *position);
 
 protected:
 	virtual void playSound(BlockSource *source, eOUTCOME outcome);
-	virtual void playAnimation(BlockSource *source, FacingEnum *facing, eOUTCOME outcome);
+	virtual void playAnimation(BlockSource *source, int facing, eOUTCOME outcome);
 
 private:
-	virtual int getLevelEventDataFrom(FacingEnum *facing);
+	virtual int getLevelEventDataFrom(int facing);
 };

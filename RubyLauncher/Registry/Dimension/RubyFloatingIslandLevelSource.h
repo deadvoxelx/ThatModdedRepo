@@ -43,12 +43,7 @@ private:
 	Random *m_pprandom;
 
 	PerlinNoise *m_lperlinNoise1;
-	PerlinNoise *m_lperlinNoise2;
 	PerlinNoise *m_perlinNoise1;
-	PerlinNoise *m_perlinNoise2;
-	PerlinNoise *m_perlinNoise3;
-	PerlinNoise *m_scaleNoise;
-	PerlinNoise *m_depthNoise;
 
 	int m_stoneId;
 	int m_surfaceId;

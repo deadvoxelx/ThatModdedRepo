@@ -182,7 +182,7 @@ void OzelotModel::setupAnim(float time, float r, float bob, float yRot, float xR
 
 void OzelotModel::prepareMobModel(shared_ptr<Mob> mob, float time, float r, float a)
 {
-	shared_ptr<Ozelot> ozelot = dynamic_pointer_cast<Ozelot>(mob);
+	shared_ptr<Ocelot> ozelot = dynamic_pointer_cast<Ocelot>(mob);
 
 	body->y = bodyWalkY;
 	body->z = bodyWalkZ;

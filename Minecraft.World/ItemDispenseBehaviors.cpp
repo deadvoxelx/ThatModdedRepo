@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Facing.h"
 #include "net.minecraft.world.entity.item.h"
 #include "net.minecraft.world.entity.projectile.h"
 #include "net.minecraft.world.level.h"
@@ -93,12 +94,12 @@ shared_ptr<ItemInstance> PotionDispenseBehavior::dispense(BlockSource *source, s
 
 shared_ptr<ItemInstance> SpawnEggDispenseBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
 {
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 
 	// Spawn entity in the middle of the block in front of the dispenser
-	double spawnX = source->getX() + facing->getStepX();
+	double spawnX = source->getX() + Facing::STEP_X[facing];
 	double spawnY = source->getBlockY() + .2f; // Above pressure plates
-	double spawnZ = source->getZ() + facing->getStepZ();
+	double spawnZ = source->getZ() + Facing::STEP_Z[facing];
 
 	int iResult = 0;
 	shared_ptr<Entity> entity = SpawnEggItem::spawnMobAt(source->getWorld(), dispensed->getAuxValue(), spawnX, spawnY, spawnZ, &iResult);
@@ -133,11 +134,11 @@ shared_ptr<ItemInstance> FireworksDispenseBehavior::execute(BlockSource *source,
 		return dispensed;
 	}
 
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 
-	double spawnX = source->getX() + facing->getStepX();
+	double spawnX = source->getX() + Facing::STEP_X[facing];
 	double spawnY = source->getBlockY() + .2f;
-	double spawnZ = source->getZ() + facing->getStepZ();
+	double spawnZ = source->getZ() + Facing::STEP_Z[facing];
 
 	shared_ptr<FireworksRocketEntity> firework = std::make_shared<FireworksRocketEntity>(world, spawnX, spawnY, spawnZ, dispensed);
 	source->getWorld()->addEntity(firework);
@@ -168,20 +169,20 @@ shared_ptr<ItemInstance> FireballDispenseBehavior::execute(BlockSource *source, 
 		return dispensed;
 	}
 
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 
 	Position *position = DispenserTile::getDispensePosition(source);
-	double spawnX = position->getX() + facing->getStepX() * .3f;
-	double spawnY = position->getY() + facing->getStepX() * .3f;
-	double spawnZ = position->getZ() + facing->getStepZ() * .3f;
+	double spawnX = position->getX() + Facing::STEP_X[facing] * .3f;
+	double spawnY = position->getY() + Facing::STEP_X[facing] * .3f;
+	double spawnZ = position->getZ() + Facing::STEP_Z[facing] * .3f;
 
 	delete position;
 	
 	Random *random = world->random;
 
-	double dirX = random->nextGaussian() * .05 + facing->getStepX();
-	double dirY = random->nextGaussian() * .05 + facing->getStepY();
-	double dirZ = random->nextGaussian() * .05 + facing->getStepZ();
+	double dirX = random->nextGaussian() * .05 + Facing::STEP_X[facing];
+	double dirY = random->nextGaussian() * .05 + Facing::STEP_Y[facing];
+	double dirZ = random->nextGaussian() * .05 + Facing::STEP_Z[facing];
 
 	world->addEntity(std::make_shared<SmallFireball>(world, spawnX, spawnY, spawnZ, dirX, dirY, dirZ));
 
@@ -218,17 +219,17 @@ BoatDispenseBehavior::~BoatDispenseBehavior()
 
 shared_ptr<ItemInstance> BoatDispenseBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
 {
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 	Level *world = source->getWorld();
 
 	// Spawn the boat 'just' outside the dispenser, it overlaps 2 'pixels' now.
-	double spawnX = source->getX() + facing->getStepX() * (1 + 2.0f / 16);
-	double spawnY = source->getY() + facing->getStepY() * (1 + 2.0f / 16);
-	double spawnZ = source->getZ() + facing->getStepZ() * (1 + 2.0f / 16);
+	double spawnX = source->getX() + Facing::STEP_X[facing] * (1 + 2.0f / 16);
+	double spawnY = source->getY() + Facing::STEP_Y[facing] * (1 + 2.0f / 16);
+	double spawnZ = source->getZ() + Facing::STEP_Z[facing] * (1 + 2.0f / 16);
 
-	int frontX = source->getBlockX() + facing->getStepX();
-	int frontY = source->getBlockY() + facing->getStepY();
-	int frontZ = source->getBlockZ() + facing->getStepZ();
+	int frontX = source->getBlockX() + Facing::STEP_X[facing];
+	int frontY = source->getBlockY() + Facing::STEP_Y[facing];
+	int frontZ = source->getBlockZ() + Facing::STEP_Z[facing];
 	Material *inFront = world->getMaterial(frontX, frontY, frontZ);
 
 	double yOffset;
@@ -278,8 +279,8 @@ shared_ptr<ItemInstance> FilledBucketDispenseBehavior::execute(BlockSource *sour
 	int sourceY = source->getBlockY();
 	int sourceZ = source->getBlockZ();
 
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
-	if (bucket->emptyBucket(source->getWorld(), sourceX + facing->getStepX(), sourceY + facing->getStepY(), sourceZ + facing->getStepZ()))
+	int facing = DispenserTile::getFacing(source->getData());
+	if (bucket->emptyBucket(source->getWorld(), sourceX + Facing::STEP_X[facing], sourceY + Facing::STEP_Y[facing], sourceZ + Facing::STEP_Z[facing]))
 	{
 		dispensed->id = Item::bucket_empty->id;
 		dispensed->count = 1;
@@ -296,12 +297,12 @@ shared_ptr<ItemInstance> FilledBucketDispenseBehavior::execute(BlockSource *sour
 
 shared_ptr<ItemInstance> EmptyBucketDispenseBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
 {
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 	Level *world = source->getWorld();
 
-	int targetX = source->getBlockX() + facing->getStepX();
-	int targetY = source->getBlockY() + facing->getStepY();
-	int targetZ = source->getBlockZ() + facing->getStepZ();
+	int targetX = source->getBlockX() + Facing::STEP_X[facing];
+	int targetY = source->getBlockY() + Facing::STEP_Y[facing];
+	int targetZ = source->getBlockZ() + Facing::STEP_Z[facing];
 		
 	Material *material = world->getMaterial(targetX, targetY, targetZ);
 	int dataValue = world->getData(targetX, targetY, targetZ);
@@ -342,12 +343,12 @@ shared_ptr<ItemInstance> FlintAndSteelDispenseBehavior::execute(BlockSource *sou
 {
 	outcome = ACTIVATED_ITEM;
 
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 	Level *world = source->getWorld();
 
-	int targetX = source->getBlockX() + facing->getStepX();
-	int targetY = source->getBlockY() + facing->getStepY();
-	int targetZ = source->getBlockZ() + facing->getStepZ();
+	int targetX = source->getBlockX() + Facing::STEP_X[facing];
+	int targetY = source->getBlockY() + Facing::STEP_Y[facing];
+	int targetZ = source->getBlockZ() + Facing::STEP_Z[facing];
 
 	if (world->isEmptyTile(targetX, targetY, targetZ))
 	{
@@ -390,12 +391,12 @@ shared_ptr<ItemInstance> DyeDispenseBehavior::execute(BlockSource *source, share
 {
 	if (dispensed->getAuxValue() == DyePowderItem::WHITE)
 	{
-		FacingEnum *facing = DispenserTile::getFacing(source->getData());
+		int facing = DispenserTile::getFacing(source->getData());
 		Level *world = source->getWorld();
 			
-		int targetX = source->getBlockX() + facing->getStepX();
-		int targetY = source->getBlockY() + facing->getStepY();
-		int targetZ = source->getBlockZ() + facing->getStepZ();
+		int targetX = source->getBlockX() + Facing::STEP_X[facing];
+		int targetY = source->getBlockY() + Facing::STEP_Y[facing];
+		int targetZ = source->getBlockZ() + Facing::STEP_Z[facing];
 
 		if (DyePowderItem::growCrop(dispensed, world, targetX, targetY, targetZ, false))
 		{
@@ -433,14 +434,14 @@ void DyeDispenseBehavior::playSound(BlockSource *source, eOUTCOME outcome)
 
 shared_ptr<ItemInstance> TntDispenseBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
 {
-	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	int facing = DispenserTile::getFacing(source->getData());
 	Level *world = source->getWorld();
 
 	if( world->newPrimedTntAllowed() && app.GetGameHostOption(eGameHostOption_TNT) )
 	{
-		int targetX = source->getBlockX() + facing->getStepX();
-		int targetY = source->getBlockY() + facing->getStepY();
-		int targetZ = source->getBlockZ() + facing->getStepZ();
+		int targetX = source->getBlockX() + Facing::STEP_X[facing];
+		int targetY = source->getBlockY() + Facing::STEP_Y[facing];
+		int targetZ = source->getBlockZ() + Facing::STEP_Z[facing];
 
 		shared_ptr<PrimedTnt> tnt(new PrimedTnt(world, targetX + 0.5, targetY + 0.5, targetZ + 0.5, nullptr));
 		world->addEntity(tnt);

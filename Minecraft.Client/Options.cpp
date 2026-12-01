@@ -242,6 +242,7 @@ void Options::init()
 	fov = 0;
 	gamma = 0;
 	advancedTooltips = false;
+	renderOreOutlines = false;
 
 	setKeybinds();
 }

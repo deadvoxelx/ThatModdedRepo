@@ -842,7 +842,6 @@ int MinecraftServer::runPostUpdate(void* lpParam)
 		EnterCriticalSection(&server->m_postProcessCS);
 	}
 	LeaveCriticalSection(&server->m_postProcessCS);
-	//#endif //__PS3__
 	Tile::ReleaseThreadStorage();
 	IntCache::ReleaseThreadStorage();
 	AABB::ReleaseThreadStorage();
@@ -854,7 +853,7 @@ int MinecraftServer::runPostUpdate(void* lpParam)
 	return 0;
 }
 
-void	MinecraftServer::addPostProcessRequest(ChunkSource *chunkSource, int x, int z)
+void MinecraftServer::addPostProcessRequest(ChunkSource *chunkSource, int x, int z)
 {
 	EnterCriticalSection(&m_postProcessCS);
 	m_postProcessRequests.push_back(MinecraftServer::postProcessRequest(x,z,chunkSource));
@@ -883,8 +882,6 @@ void MinecraftServer::postProcessTerminate(ProgressRenderer *mcprogress)
 				mcprogress->progressStagePercentage((postProcessItemCount - postProcessItemRemaining) * 100 / postProcessItemCount);
 			}
 			CompressedTileStorage::tick();
-			SparseLightStorage::tick();
-			SparseDataStorage::tick();
 		}
 	} while ( status == WAIT_TIMEOUT );
 	delete m_postUpdateThread;
@@ -1125,8 +1122,6 @@ bool MinecraftServer::loadLevel(LevelStorageSource *storageSource, const wstring
 					if( System::currentTimeMillis() - lastStorageTickTime > 50 )
 					{
 						CompressedTileStorage::tick();
-						SparseLightStorage::tick();
-						SparseDataStorage::tick();
 						lastStorageTickTime = System::currentTimeMillis();
 					}
 				}
@@ -1167,8 +1162,6 @@ bool MinecraftServer::loadLevel(LevelStorageSource *storageSource, const wstring
 					if( System::currentTimeMillis() - lastStorageTickTime > 50 )
 					{
 						CompressedTileStorage::tick();
-						SparseLightStorage::tick();
-						SparseDataStorage::tick();
 						lastStorageTickTime = System::currentTimeMillis();
 					}
 				}
@@ -2317,7 +2310,7 @@ ServerLevel *MinecraftServer::getLevel(int dimension)
 	const int index = DimensionSlots::indexOf(dimension);
 	if (index >= 0 && index < static_cast<int>(levels.length)) return levels[index];
 
-	return levels[0];
+	return nullptr;
 }
 
 // 4J added

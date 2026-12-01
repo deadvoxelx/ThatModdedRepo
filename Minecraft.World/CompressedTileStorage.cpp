@@ -6,16 +6,6 @@
 #define PSVITA_PRECOMPUTED_TABLE
 #endif
 
-#ifdef __PS3__
-#include "../SPU_Tasks/CompressedTileStorage_compress/CompressedTileStorage_compress.h"
-#include "C4JSpursJob.h"
-static const int sc_maxCompressTiles = 64;
-static CompressedTileStorage_compress_dataIn g_compressTileDataIn[sc_maxCompressTiles] __attribute__((__aligned__(16)));
-static int g_currentCompressTiles = 0;
-//#define DISABLE_SPU_CODE
-#endif //__PS3__
-
-
 int CompressedTileStorage::deleteQueueIndex;
 XLockFreeStack <unsigned char> CompressedTileStorage::deleteQueue[3];
 
@@ -1208,43 +1198,8 @@ void CompressedTileStorage::tick()
 	deleteQueueIndex = ( deleteQueueIndex + 1 ) % 3;
 }
 
-#ifdef __PS3__
-void  CompressedTileStorage::compress_SPU(int upgradeBlock/*=-1*/)
-{
-	EnterCriticalSection(&cs_write);
-	static unsigned char compBuffer[32768+4096]  __attribute__((__aligned__(16)));
-	CompressedTileStorage_compress_dataIn& dataIn = g_compressTileDataIn[0];
-	dataIn.allocatedSize = allocatedSize;
-	dataIn.indicesAndData = indicesAndData;
-	dataIn.newIndicesAndData = compBuffer;
-	dataIn.upgradeBlock = upgradeBlock;
-
-	static C4JSpursJobQueue::Port p("CompressedTileStorage::compress_SPU");
-	C4JSpursJob_CompressedTileStorage_compress compressJob(&dataIn);
-	p.submitJob(&compressJob);
-	p.waitForCompletion();
-
-	if(dataIn.neededCompressed)
-	{
-		unsigned char *newIndicesAndData = (unsigned char *)XPhysicalAlloc(dataIn.newAllocatedSize, MAXULONG_PTR, 4096, PAGE_READWRITE);//(unsigned char *)malloc( memToAlloc );
-		memcpy(newIndicesAndData, compBuffer, dataIn.newAllocatedSize);
-		queueForDelete( indicesAndData );
-		indicesAndData = newIndicesAndData;
-		allocatedSize = dataIn.newAllocatedSize;
-	}
-
-	LeaveCriticalSection(&cs_write);
-
-}
-#endif
-
 void  CompressedTileStorage::compress(int upgradeBlock/*=-1*/)
 {
-#if defined __PS3__ && !defined DISABLE_SPU_CODE
-	compress_SPU(upgradeBlock);
-		return;
-#endif
-
 	unsigned short tempdata[64];
 	unsigned short _blockIndices[512];
 

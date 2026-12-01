@@ -4321,9 +4321,7 @@ void Minecraft::tick(bool bFirst, bool bUpdateTextures)
 			levelTickEventQueue->waitForFinish();
 			PIXEndNamedEvent();
 #endif // DISABLE_LEVELTICK_THREAD
-			SparseLightStorage::tick();	// 4J added
 			CompressedTileStorage::tick();	// 4J added
-			SparseDataStorage::tick();		// 4J added
 		}
 
 		for(unsigned int i = 0; i < levels.length; ++i)
@@ -4356,32 +4354,6 @@ void Minecraft::tick(bool bFirst, bool bUpdateTextures)
 				}
 
 				// optimisation to set the culling off early, in parallel with other stuff
-#if defined __PS3__ && !defined DISABLE_SPU_CODE
-				// kick off the culling for all valid players in this level
-				int currPlayerIdx = getLocalPlayerIdx();
-				for( int idx = 0; idx < XUSER_MAX_COUNT; idx++ )
-				{
-					if(localplayers[idx]!=nullptr)
-					{
-						if( localplayers[idx]->level == levels[i] )
-						{
-							setLocalPlayerIdx(idx);
-							gameRenderer->setupCamera(timer->a, i);
-							Camera::prepare(localplayers[idx], localplayers[idx]->ThirdPersonView() == 2);
-							shared_ptr<LivingEntity> cameraEntity = cameraTargetPlayer;
-							double xOff = cameraEntity->xOld + (cameraEntity->x - cameraEntity->xOld) * timer->a;
-							double yOff = cameraEntity->yOld + (cameraEntity->y - cameraEntity->yOld) * timer->a;
-							double zOff = cameraEntity->zOld + (cameraEntity->z - cameraEntity->zOld) * timer->a;
-							FrustumCuller frustObj;
-							Culler *frustum = &frustObj;
-							MemSect(0);
-							frustum->prepare(xOff, yOff, zOff);
-							levelRenderer->cull_SPU(idx, frustum, 0);
-						}
-					}
-				}
-				setLocalPlayerIdx(currPlayerIdx);
-#endif // __PS3__
 
 				// 4J Stu - We are always online, but still could be paused
 				if (!pause) // || isClientSide())
@@ -4619,14 +4591,10 @@ void Minecraft::setLevel(MultiPlayerLevel *level, int message /*=-1*/, shared_pt
 
 	if (level != nullptr)
 	{
-		int dimId = level->dimension->id;
-		if (dimId == -1) levels[1] = level;
-		else if(dimId == 1) levels[2] = level;
-		else if(dimId == 2) levels[3] = level;
-		else if(dimId == 3) levels[4] = level;
-		else if(dimId == 4) levels[5] = level;
-	else if(dimId == 5) levels[6] = level;
-		else levels[0] = level;
+		int slot = DimensionSlots::indexOf(level->dimension->id);
+		if (slot < 0) slot = 0;
+		if (slot >= static_cast<int>(levels.length)) levels.resize(DimensionSlots::count());
+		levels[slot] = level;
 
 		// If no player has been set, then this is the first level to be set this game, so set up
 		// a primary player & initialise some other things
@@ -4820,6 +4788,13 @@ void Minecraft::respawnPlayer(int iPad, int dimension, int newEntityId)
 {
 	gameRenderer->DisableUpdateThread(); // 4J - don't do updating whilst we are adjusting the player & localplayer array
 	shared_ptr<MultiplayerLocalPlayer> localPlayer = localplayers[iPad];
+
+	if (level == nullptr)
+	{
+		app.DebugPrintf("respawnPlayer: no level for dimension %d, skipping respawn\n", dimension);
+		gameRenderer->EnableUpdateThread();
+		return;
+	}
 
 	level->validateSpawn();
 	level->removeAllPendingEntityRemovals();

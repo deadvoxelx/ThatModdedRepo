@@ -2,10 +2,8 @@
 #include "xmcore.h"
 
 //#define BLOCK_COMPRESSION_STATS
-class TileCompressData_SPU;
 class CompressedTileStorage
 {
-	friend class TileCompressData_SPU;
 private:
 	unsigned char	*indicesAndData;
 public:
@@ -52,9 +50,6 @@ public:
 	static void staticCtor();
 
 	void compress(int upgradeBlock = -1);
-#ifdef __PS3__
-	void compress_SPU(int upgradeBlock = -1);
-#endif
 
 public:
 	void queueForDelete(unsigned char *data);

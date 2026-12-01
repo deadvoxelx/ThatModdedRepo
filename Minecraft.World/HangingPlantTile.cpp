@@ -26,8 +26,8 @@ void HangingPlant::updateDefaultShape()
 }
 
 bool HangingPlant::mayPlace(Level *level, int x, int y, int z)
-{
-	return Tile::mayPlace(level, x, y, z) && mayPlaceOn(level->getTile(x, y - 1, z));
+{	// Herobrine i swear if you revert this again im beatin yo ass
+	return Tile::mayPlace(level, x, y, z) && mayPlaceOn(level->getTile(x, y + 1, z));
 }
 
 bool HangingPlant::mayPlaceOn(int tile)

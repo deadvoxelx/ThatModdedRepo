@@ -34,17 +34,6 @@ namespace sigma
 typedef SQRNetworkManager_Orbis::SessionID SessionID;
 typedef SQRNetworkManager_Orbis::PresenceSyncInfo INVITE_INFO;
 
-#elif defined __PS3__		// defined in the profile lib
-#include <np.h>
-#include <sysutil/sysutil_userinfo.h>
-#include <netex/libnetctl.h>
-#include <assert.h>
-#include <stdlib.h>
-#include "..\..\Minecraft.Client\PS3\PS3_PlayerUID.h"
-#include "..\..\Minecraft.Client\PS3\Network\SQRNetworkManager_PS3.h"
-typedef SQRNetworkManager::SessionID SessionID;
-typedef SQRNetworkManager::PresenceSyncInfo INVITE_INFO;
-
 #elif defined __PSVITA__
 #include <np.h>
 #include <assert.h>
@@ -67,7 +56,7 @@ typedef ULONGLONG SessionID;
 typedef PlayerUID GameSessionUID;
 class INVITE_INFO;
 
-#endif //  __PS3__
+#endif
 
 #ifndef _DURANGO
 typedef PlayerUID *PPlayerUID;
@@ -331,7 +320,7 @@ void XSetThreadProcessor(HANDLE a, int b);
 
 const int QNET_SENDDATA_LOW_PRIORITY = 0;
 const int QNET_SENDDATA_SECONDARY = 0;
-#if defined(__PS3__) || defined(__ORBIS__) || defined(_DURANGO) || defined(__PSVITA__)
+#if defined(__ORBIS__) || defined(_DURANGO) || defined(__PSVITA__)
 #define INVALID_XUID PlayerUID()
 #else
 const int INVALID_XUID = 0;
@@ -348,7 +337,7 @@ const int XCONTENT_MAX_DISPLAYNAME_LENGTH = 256;
 const int XCONTENT_MAX_FILENAME_LENGTH = 256;
 typedef int XCONTENTDEVICEID;
 
-#if !defined( __PS3__) && !defined(__ORBIS__) && !defined(_DURANGO) && !defined(__PSVITA__)
+#if !defined(__ORBIS__) && !defined(_DURANGO) && !defined(__PSVITA__)
 typedef struct _XCONTENT_DATA
 {
     XCONTENTDEVICEID DeviceID;
@@ -356,7 +345,7 @@ typedef struct _XCONTENT_DATA
     WCHAR szDisplayName[XCONTENT_MAX_DISPLAYNAME_LENGTH];
     CHAR szFileName[XCONTENT_MAX_FILENAME_LENGTH];
 } XCONTENT_DATA, *PXCONTENT_DATA;
-#endif //__PS3__
+#endif
 
 static const int XMARKETPLACE_CONTENT_ID_LEN = 4;
 
@@ -617,7 +606,7 @@ const int XC_LOCALE_LATIN_AMERICA		=240;
 
 
 
-#if !(defined _DURANGO || defined __PS3__ || defined __ORBIS__ || defined __PSVITA__)
+#if !(defined _DURANGO || defined __ORBIS__ || defined __PSVITA__)
 DWORD XGetLanguage();
 DWORD XGetLocale();
 DWORD XEnableGuestSignin(BOOL fEnable);

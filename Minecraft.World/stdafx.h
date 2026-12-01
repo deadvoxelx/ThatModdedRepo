@@ -27,7 +27,7 @@ using namespace DirectX;
 #include "../Minecraft.Client/Durango/DurangoExtras/DurangoStubs.h"
 #endif
 
-#if (defined __PS3__ || defined _XBOX )
+#ifdef _XBOX
 // C RunTime Header Files
 #include <stdlib.h>
 #endif
@@ -53,23 +53,7 @@ typedef XNKID SessionID;
 typedef XUID GameSessionUID;
 #endif
 
-#ifdef __PS3__
-#include <cell/l10n.h>
-#include <cell/pad.h>
-#include <cell/cell_fs.h>
-#include <sys/process.h>
-#include <sys/ppu_thread.h>
-#include <cell/sysmodule.h>
-#include <sysutil/sysutil_common.h>
-#include <sysutil/sysutil_savedata.h>
-#include <sysutil/sysutil_sysparam.h>
-
-
-#include "Ps3Types.h"
-#include "Ps3Stubs.h"
-#include "PS3Maths.h"
-
-#elif defined __ORBIS__
+#ifdef __ORBIS__
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -89,7 +73,7 @@ typedef XUID GameSessionUID;
 #include <unordered_set>
 #include <sal.h>
 #include <vector>
-#endif //__PS3__
+#endif
 
 #include <memory>
 
@@ -106,9 +90,7 @@ typedef XUID GameSessionUID;
 #include <iostream>
 #include <exception>
 
-#ifndef __PS3__			// the PS3 lib assert is rubbish, and aborts the code, we define our own in PS3Types.h
 #include <assert.h>
-#endif
 
 #ifndef _XBOX
 #include "extraX64.h"
@@ -147,11 +129,6 @@ void MemSect(int sect);
 #include "../Minecraft.Client/xbox/4JLibs/inc/4J_xtms.h"
 #include "../Minecraft.Client/xbox/4JLibs/inc/4J_Storage.h"
 #include "../Minecraft.Client/xbox/4JLibs/inc/4J_Input.h"
-#elif defined (__PS3__)
-#include "../Minecraft.Client/PS3/4JLibs/inc/4J_Profile.h"
-#include "../Minecraft.Client/PS3/4JLibs/inc/4J_Render.h"
-#include "../Minecraft.Client/PS3/4JLibs/inc/4J_Storage.h"
-#include "../Minecraft.Client/PS3/4JLibs/inc/4J_Input.h"
 #elif defined _DURANGO
 #include "../Minecraft.Client/Durango/4JLibs/inc/4J_Profile.h"
 #include "../Minecraft.Client/Durango/4JLibs/inc/4J_Render.h"
@@ -199,12 +176,6 @@ void MemSect(int sect);
 #include "../Minecraft.Client/XboxMedia/strings.h"
 #include "../Minecraft.Client/Xbox/Sentient/SentientTelemetryCommon.h"
 #include "../Minecraft.Client/Xbox/Sentient/MinecraftTelemetry.h"
-
-#elif defined (__PS3__)
-#include "../Minecraft.Client/PS3/PS3_App.h"
-#include "../Minecraft.Client/PS3Media/strings.h"
-#include "../Minecraft.Client/PS3/Sentient/SentientTelemetryCommon.h"
-#include "../Minecraft.Client/PS3/Sentient/MinecraftTelemetry.h"
 
 #elif defined _DURANGO
 #include "../Minecraft.Client/Durango/Durango_App.h"

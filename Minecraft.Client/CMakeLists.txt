@@ -1,7 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/Common.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/Durango.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/ORBIS.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/PS3.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/PSVita.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/Windows.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/sources/Xbox360.cmake")

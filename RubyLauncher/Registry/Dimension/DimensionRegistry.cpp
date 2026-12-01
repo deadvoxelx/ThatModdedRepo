@@ -18,6 +18,52 @@ namespace
 		return definition.modId + ":" + definition.dimensionId;
 	}
 
+	struct BuiltInDimensionName
+	{
+		const char *name;
+		int slot;
+	};
+
+	const BuiltInDimensionName BUILT_IN_NAMES[] = {
+		{ "overworld", 0 },
+		{ "nether", -1 },
+		{ "end", 1 },
+		{ "outer_end", 2 },
+		{ "aether", 3 },
+		{ "nurealm", 4 },
+	};
+
+	bool builtInSlot(int slot)
+	{
+		for (const BuiltInDimensionName &builtIn : BUILT_IN_NAMES)
+		{
+			if (builtIn.slot == slot) return true;
+		}
+		return false;
+	}
+
+	const DimensionDefinition *claimingDefinition(int slot)
+	{
+		for (const DimensionDefinition &pending : g_pending)
+		{
+			if (pending.hasSlot && pending.slot == slot) return &pending;
+		}
+		for (const DimensionDefinition &created : g_created)
+		{
+			if (created.hasSlot && created.slot == slot) return &created;
+		}
+		return nullptr;
+	}
+
+	bool slotRequestedByPending(int slot)
+	{
+		for (const DimensionDefinition &pending : g_pending)
+		{
+			if (pending.hasSlot && pending.slot == slot) return true;
+		}
+		return false;
+	}
+
 	bool duplicates(const DimensionDefinition &definition)
 	{
 		for (const DimensionDefinition &pending : g_pending)
@@ -51,10 +97,23 @@ bool DimensionRegistry::registerDimension(const DimensionDefinition &definition)
 		Loader::_debugPrint("dimension " + context + ": modId and dimensionId are required");
 		return false;
 	}
-	if (definition.hasSlot && (definition.slot < FIRST_SLOT || definition.slot > LAST_SLOT))
+	if (definition.hasSlot)
 	{
-		Loader::_debugPrint("dimension " + context + ": slot " + std::to_string(definition.slot) + " is outside -1 to " + std::to_string(LAST_SLOT));
-		return false;
+		if (builtInSlot(definition.slot))
+		{
+			Loader::_debugPrint("dimension " + context + ": slot " + std::to_string(definition.slot) + " is reserved for a built-in dimension (mod dimensions must use " + std::to_string(FIRST_MOD_SLOT) + " to " + std::to_string(LAST_SLOT) + ")");
+			return false;
+		}
+		if (definition.slot < FIRST_MOD_SLOT || definition.slot > LAST_SLOT)
+		{
+			Loader::_debugPrint("dimension " + context + ": slot " + std::to_string(definition.slot) + " is outside " + std::to_string(FIRST_MOD_SLOT) + " to " + std::to_string(LAST_SLOT));
+			return false;
+		}
+		if (const DimensionDefinition *owner = claimingDefinition(definition.slot))
+		{
+			Loader::_debugPrint("dimension " + context + ": slot " + std::to_string(definition.slot) + " is already claimed by " + describe(*owner));
+			return false;
+		}
 	}
 	if (definition.xzSize < 0)
 	{
@@ -103,7 +162,7 @@ void DimensionRegistry::finalize()
 
 		if (!definition.hasSlot)
 		{
-			while (nextFreeSlot <= LAST_SLOT && slotClaimed(nextFreeSlot)) ++nextFreeSlot;
+			while (nextFreeSlot <= LAST_SLOT && (slotClaimed(nextFreeSlot) || slotRequestedByPending(nextFreeSlot))) ++nextFreeSlot;
 			if (nextFreeSlot > LAST_SLOT)
 			{
 				Loader::_debugPrint("dimension " + context + ": no free dimension slot left");
@@ -140,24 +199,6 @@ Dimension *DimensionRegistry::create(int id)
 		if (definition.hasSlot && definition.slot == id) return new RubyDimension(definition);
 	}
 	return nullptr;
-}
-
-namespace
-{
-	struct BuiltInDimensionName
-	{
-		const char *name;
-		int slot;
-	};
-
-	const BuiltInDimensionName BUILT_IN_NAMES[] = {
-		{ "overworld", 0 },
-		{ "nether", -1 },
-		{ "end", 1 },
-		{ "outer_end", 2 },
-		{ "aether", 3 },
-		{ "nurealm", 4 },
-	};
 }
 
 int DimensionRegistry::slotForName(const std::string &name)

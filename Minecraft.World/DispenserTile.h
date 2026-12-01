@@ -51,7 +51,7 @@ public:
 	virtual void onRemove(Level *level, int x, int y, int z, int id, int data);
 
 	static Position *getDispensePosition(BlockSource *source);
-	static FacingEnum *getFacing(int data);
+	static int getFacing(int data);
 	virtual bool hasAnalogOutputSignal();
 	virtual int getAnalogOutputSignal(Level *level, int x, int y, int z, int dir);
 };

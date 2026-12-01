@@ -15,7 +15,7 @@ void OzelotRenderer::scale(shared_ptr<Mob> _mob, float a)
 {
 	// 4J - original version used generics and thus had an input parameter of type Blaze rather than shared_ptr<Entity>  we have here - 
 	// do some casting around instead
-	shared_ptr<Ozelot> mob = dynamic_pointer_cast<Ozelot>(_mob);
+	shared_ptr<Ocelot> mob = dynamic_pointer_cast<Ocelot>(_mob);
 	MobRenderer::scale(mob, a);
 	if (mob->isTame())
 	{

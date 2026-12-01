@@ -1658,6 +1658,14 @@ void GameRenderer::renderLevel(float a, int64_t until)
 				levelRenderer->renderHitOutline(player, mc->hitResult, 0, a);
 				glEnable(GL_ALPHA_TEST);
 			}
+
+			if (mc->options != nullptr && mc->options->renderOreOutlines && cameraEntity->instanceof(eTYPE_PLAYER))
+			{
+				shared_ptr<Player> player = dynamic_pointer_cast<Player>(cameraEntity);
+				glDisable(GL_ALPHA_TEST);
+				levelRenderer->renderOreOutlines(player, a);
+				glEnable(GL_ALPHA_TEST);
+			}
 		}
 
 		/* 4J - moved rain rendering to after clouds so that it alpha blends onto them properly

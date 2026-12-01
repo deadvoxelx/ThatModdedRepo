@@ -20,10 +20,6 @@
 #include "ItemEntity.h"
 #include "Minecart.h"
 
-#ifdef __PS3__
-#include "C4JSpursJob.h"
-#endif //__PS3__
-
 
 #ifdef SHARING_ENABLED
 CRITICAL_SECTION LevelChunk::m_csSharing;
@@ -86,7 +82,7 @@ void LevelChunk::init(Level *level, int x, int z)
 	this->x = x;
 	this->z = z;
 	MemSect(1);
-	heightmap = byteArray(16 * 16);
+	memset(heightmap, 0, sizeof(heightmap));
 #ifdef _ENTITIES_RW_SECTION
 	EnterCriticalRWSection(&m_csEntities, true);
 #else
@@ -445,8 +441,6 @@ LevelChunk::~LevelChunk()
 	delete lowerBlockLight;
 	if(upperSkyLight) delete upperSkyLight;
 	if(upperBlockLight) delete upperBlockLight;
-
-	delete[] heightmap.data;
 
 	for(int i = 0; i < ENTITY_BLOCKS_LENGTH; ++i)
 		delete entityBlocks[i];
@@ -1985,9 +1979,7 @@ int LevelChunk::setBlocksAndData(byteArray data, int x0, int y0, int z0, int x1,
 	// If the includeLighting flag is set, then this is a full chunk's worth of data. This is a good time to compress everything that we've just set up.
 	if( includeLighting )
 	{
-		compressLighting();
 		compressBlocks();
-		compressData();
 	}
 
 	return p;
@@ -2006,21 +1998,6 @@ Random *LevelChunk::getRandom(int64_t l)
 bool LevelChunk::isEmpty()
 {
 	return false;
-}
-void LevelChunk::attemptCompression()
-{
-	// 4J - removed
-#if 0
-	try {
-		ByteArrayOutputStream *baos = new ByteArrayOutputStream();
-		GZIPOutputStream *gzos = new GZIPOutputStream(baos);
-		DataOutputStream *dos = new DataOutputStream(gzos);
-		dos.close();
-		System.out.println("Compressed size: " + baos.toByteArray().length);
-	} catch (Exception e) {
-
-	}
-#endif
 }
 
 void LevelChunk::checkPostProcess(ChunkSource *source, ChunkSource *parent, int x, int z)
@@ -2259,17 +2236,6 @@ void LevelChunk::setSkyLightDataAllBright()
 	upperSkyLight->setAllBright();
 }
 
-// Attempt to compress lighting data. Doesn't make any guarantee that it will succeed - can only compress if the lighting data is being shared, and nothing else is trying to update it from another thread.
-void LevelChunk::compressLighting()
-{
-	// The lighting data is now generally not shared between host & local client, but is for a while at the start of level creation (until the point where the chunk data would be transferred by network
-	// data for remote clients). We'll therefore either be compressing a shared copy here or one of the server or client copies depending on
-	lowerSkyLight->compress();
-	upperSkyLight->compress();
-	lowerBlockLight->compress();
-	upperBlockLight->compress();
-}
-
 void LevelChunk::compressBlocks()
 {
 #ifdef SHARING_ENABLED
@@ -2307,16 +2273,6 @@ void LevelChunk::compressBlocks()
 bool LevelChunk::isLowerBlockStorageCompressed()
 {
 	return lowerBlocks->isCompressed();
-}
-
-int LevelChunk::isLowerBlockLightStorageCompressed()
-{
-	return lowerBlockLight->isCompressed();
-}
-
-int LevelChunk::isLowerDataStorageCompressed()
-{
-	return lowerData->isCompressed();
 }
 
 void LevelChunk::writeCompressedBlockData(DataOutputStream *dos)
@@ -2371,41 +2327,6 @@ void LevelChunk::readCompressedBlockLightData(DataInputStream *dis)
 	if( upperBlockLight == nullptr ) upperBlockLight = new SparseLightStorage(false, true);
 	lowerBlockLight->read(dis);
 	upperBlockLight->read(dis);
-}
-
-// Attempt to compress data. Doesn't make any guarantee that it will succeed - can only compress if the data is being shared, and nothing else is trying to update it from another thread.
-void LevelChunk::compressData()
-{
-#ifdef SHARING_ENABLED
-	SparseDataStorage *dataToCompressLower = nullptr;
-	SparseDataStorage *dataToCompressUpper = nullptr;
-
-	// If we're the host machine, and this is the client level, then we only want to do this if we are sharing data. This means that we will be compressing the data that is shared from the server.
-	// No point trying to compress the local client copy of the data if the data is unshared, since we'll be throwing this data away again anyway once we share with the server again.
-	if( level->isClientSide && g_NetworkManager.IsHost() )
-	{
-		// Note - only the extraction of the pointers needs to be done in the critical section, since even if the data is unshared whilst we are processing this data is still valid (for the server)
-		EnterCriticalSection(&m_csSharing);
-		if( sharingTilesAndData )
-		{
-			dataToCompressLower = lowerData;
-			dataToCompressUpper = upperData;
-		}
-		LeaveCriticalSection(&m_csSharing);
-	}
-	else
-	{
-		// Not the host, simple case
-		dataToCompressLower = lowerData;
-		dataToCompressUpper = upperData;
-	}
-
-	// Attempt to do the actual compression
-	if( dataToCompressLower ) dataToCompressLower->compress();
-	if( dataToCompressUpper ) dataToCompressUpper->compress();
-#else
-	data->compress();
-#endif
 }
 
 bool LevelChunk::isRenderChunkEmpty(int y)

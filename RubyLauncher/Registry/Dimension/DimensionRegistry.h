@@ -1,6 +1,7 @@
 #pragma once
 
 #include <climits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -46,6 +47,11 @@ struct DimensionDefinition
 	bool ultraWarm = false;
 	bool natural = true;
 	bool mayRespawn = false;
+	bool hasGround = true;
+	std::optional<unsigned int> fogColor;
+	bool isFoggy = false;
+	std::optional<float> cloudHeight;
+	std::optional<float> ambientLight;
 
 	int spawnX = 0;
 	int spawnY = 72;

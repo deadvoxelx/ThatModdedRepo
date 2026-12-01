@@ -42,7 +42,7 @@ public:
 #else
 	static int64_t findSeed(LevelType *generator, int worldSizeChunks = 54);
 #endif
-	~BiomeSource();
+	virtual ~BiomeSource();
 
 public:
 	vector<Biome *> getPlayerSpawnBiomes() { return playerSpawnBiomes; }

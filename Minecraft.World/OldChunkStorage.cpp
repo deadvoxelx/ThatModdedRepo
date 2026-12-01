@@ -252,7 +252,7 @@ void OldChunkStorage::save(LevelChunk *lc, Level *level, DataOutputStream *dos)
 	lc->writeCompressedBlockLightData(dos);
 	PIXEndNamedEvent();
 
-	dos->write(lc->heightmap);
+	dos->write(byteArray(lc->heightmap, 16 * 16));
 	dos->writeShort(lc->terrainPopulated);
 	dos->write(lc->getBiomes());
 
@@ -341,7 +341,7 @@ void OldChunkStorage::save(LevelChunk *lc, Level *level, CompoundTag *tag)
 	tag->putByteArray(L"BlockLight", tls->blockLightData);
 	PIXEndNamedEvent();
 
-	tag->putByteArray(L"HeightMap", lc->heightmap);
+	tag->putByteArray(L"HeightMap", byteArray(lc->heightmap, 16 * 16));
 	tag->putShort(L"TerrainPopulatedFlags", lc->terrainPopulated);		// 4J - changed from "TerrainPopulated" to "TerrainPopulatedFlags" as now stores a bitfield, java stores a bool
 	tag->putByteArray(L"Biomes", lc->getBiomes());
 
@@ -444,7 +444,7 @@ LevelChunk *OldChunkStorage::load(Level *level, DataInputStream *dis)
 	levelChunk->readCompressedSkyLightData(dis);
 	levelChunk->readCompressedBlockLightData(dis);
 
-	dis->readFully(levelChunk->heightmap);
+	dis->readFully(byteArray(levelChunk->heightmap, 16 * 16));
 
 	levelChunk->terrainPopulated = dis->readShort();
 	// If all neighbours have been post-processed, then we should have done the post-post-processing now. Check that this is set as if it isn't then we won't be able
@@ -528,8 +528,13 @@ LevelChunk *OldChunkStorage::load(Level *level, CompoundTag *tag)
 	//	levelChunk->skyLight = new DataLayer(tag->getByteArray(L"SkyLight"), level->depthBits);
 	//	levelChunk->blockLight = new DataLayer(tag->getByteArray(L"BlockLight"), level->depthBits);
 
-	delete [] levelChunk->heightmap.data;
-	levelChunk->heightmap = tag->getByteArray(L"HeightMap");
+	byteArray savedHeightmap = tag->getByteArray(L"HeightMap");
+	if (savedHeightmap.data != nullptr)
+	{
+		size_t copyLength = savedHeightmap.length < sizeof(levelChunk->heightmap) ? savedHeightmap.length : sizeof(levelChunk->heightmap);
+		memcpy(levelChunk->heightmap, savedHeightmap.data, copyLength);
+		delete [] savedHeightmap.data;
+	}
 	// 4J - TerrainPopulated was a bool (java), then changed to be a byte bitfield, then replaced with TerrainPopulatedShort to store a wider bitfield
 	if( tag->get(L"TerrainPopulated") )
 	{
@@ -555,26 +560,6 @@ LevelChunk *OldChunkStorage::load(Level *level, CompoundTag *tag)
 	if (!levelChunk->data->isValid())
 	{
 		levelChunk->data = new DataLayer(LevelChunk::BLOCKS_LENGTH, level->depthBits);		// 4J - BLOCKS_LENGTH was levelChunk->blocks.length
-	}
-#endif
-
-	// 4J removed - we shouldn't need this any more
-#if 0
-	if (levelChunk->heightmap.data == nullptr || !levelChunk->skyLight->isValid())
-	{
-		static int chunksUpdated = 0;
-		delete [] levelChunk->heightmap.data;
-		levelChunk->heightmap = byteArray(16 * 16);
-		delete levelChunk->skyLight;
-		levelChunk->skyLight = new DataLayer(levelChunk->blocks.length, level->depthBits);
-		levelChunk->recalcHeightmap();
-	}
-
-	if (!levelChunk->blockLight->isValid())
-	{
-		delete levelChunk->blockLight;
-		levelChunk->blockLight = new DataLayer(levelChunk->blocks.length, level->depthBits);
-		levelChunk->recalcBlockLights();
 	}
 #endif
 

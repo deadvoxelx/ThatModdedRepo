@@ -930,9 +930,9 @@ void LivingEntity::die(DamageSource *source)
 			dropDeathLoot(lastHurtByPlayerTime > 0, playerBonus);
 			dropEquipment(lastHurtByPlayerTime > 0, playerBonus);
 			if (lastHurtByPlayerTime > 0)
-			{
-				int rareLoot = random->nextInt(200) - playerBonus;
-				if (rareLoot < 5)
+			{	// I dont have the patience to play this game for even like 2 hours atp
+				int rareLoot = random->nextInt(100) - playerBonus;
+				if (rareLoot < 10)
 				{
 					dropRareDeathLoot((rareLoot <= 0) ? 1 : 0);
 				}

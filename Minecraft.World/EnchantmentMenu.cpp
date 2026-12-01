@@ -150,6 +150,8 @@ void EnchantmentMenu::slotsChanged() // 4J used to take a shared_ptr<Container> 
 	}
 }
 
+// 30 levels just to get projectile protection 3 is bullshit
+static int getLevelsPaid(int cost) { return max(1, cost / 3); }
 bool EnchantmentMenu::clickMenuButton(shared_ptr<Player> player, int i)
 {
 	shared_ptr<ItemInstance> item = enchantSlots->getItem(0);
@@ -162,7 +164,7 @@ bool EnchantmentMenu::clickMenuButton(shared_ptr<Player> player, int i)
 			vector<EnchantmentInstance *> *newEnchantment = EnchantmentHelper::selectEnchantment(&random, item, costs[i]);
 			if (newEnchantment != nullptr)
 			{
-				player->giveExperienceLevels(-costs[i]);
+				player->giveExperienceLevels(-getLevelsPaid(costs[i]));
 				if (isBook) item->id = Item::enchantedBook_Id;
 				int randomIndex = isBook ? random.nextInt(newEnchantment->size()) : -1;
 				//for (EnchantmentInstance e : newEnchantment)

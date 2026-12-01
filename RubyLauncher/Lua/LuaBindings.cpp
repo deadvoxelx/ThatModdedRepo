@@ -911,6 +911,37 @@ void LuaBindings::bindCommonFunctions(const std::vector<sol::state*> &luaStates)
                 sol::optional<bool> naturalValue = t["natural"];
                 if (naturalValue) definition.natural = naturalValue.value();
 
+                sol::optional<bool> groundValue = t["hasGround"];
+                if (groundValue) definition.hasGround = groundValue.value();
+
+                sol::optional<sol::object> fogColourValue = t["fogColor"];
+                if (fogColourValue && fogColourValue->valid())
+                {
+                    if (fogColourValue->get_type() == sol::type::number)
+                    {
+                        definition.fogColor = static_cast<unsigned int>(fogColourValue->as<double>()) & 0xffffffu;
+                    }
+                    else if (fogColourValue->get_type() == sol::type::string)
+                    {
+                        std::string text = fogColourValue->as<std::string>();
+                        if (!text.empty() && text[0] == '#') text.erase(0, 1);
+                        if (!text.empty()) definition.fogColor = static_cast<unsigned int>(strtol(text.c_str(), nullptr, 16)) & 0xffffffu;
+                    }
+                }
+
+                sol::optional<bool> foggyValue = t["isFoggy"];
+                if (foggyValue) definition.isFoggy = foggyValue.value();
+
+                sol::optional<double> cloudHeightValue = t["cloudHeight"];
+                if (cloudHeightValue) definition.cloudHeight = static_cast<float>(cloudHeightValue.value());
+
+                sol::optional<double> ambientLightValue = t["ambientLight"];
+                if (ambientLightValue)
+                {
+                    const float ambient = static_cast<float>(ambientLightValue.value());
+                    definition.ambientLight = ambient < 0.0f ? 0.0f : (ambient > 1.0f ? 1.0f : ambient);
+                }
+
                 sol::optional<bool> respawnValue = t["mayRespawn"];
                 if (respawnValue) definition.mayRespawn = respawnValue.value();
 

@@ -3,13 +3,7 @@
 //#include <compressapi.h>
 #endif // __PS3__
 
-#ifdef __PS3__
-#include "PS3/Sentient/SentientManager.h"
-#include "StatsCounter.h"
-#include "PS3/Social/SocialManager.h"
-#include <libsn.h>
-#include <libsntuner.h>
-#elif defined _DURANGO
+#ifdef _DURANGO
 #include "Durango/Sentient/SentientManager.h"
 #include "StatsCounter.h"
 #include "Durango/Social/SocialManager.h"
@@ -317,7 +311,7 @@ IQNetPlayer* IQNet::GetPlayerByIndex(DWORD dwPlayerIndex)
 	DWORD found = 0;
 	for (DWORD i = 0; i < s_playerCount; i++)
 	{
-		if (Win64_IsActivePlayer(&m_player[i], i))
+		if (m_player[i].GetCustomDataValue() != 0)
 		{
 			if (found == dwPlayerIndex) return &m_player[i];
 			found++;
@@ -351,7 +345,7 @@ DWORD IQNet::GetPlayerCount()
 	DWORD count = 0;
 	for (DWORD i = 0; i < s_playerCount; i++)
 	{
-		if (Win64_IsActivePlayer(&m_player[i], i)) count++;
+		if (m_player[i].GetCustomDataValue() != 0) count++;
 	}
 	return count;
 }
