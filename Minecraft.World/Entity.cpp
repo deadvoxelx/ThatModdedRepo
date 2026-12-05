@@ -1660,8 +1660,11 @@ bool Entity::isInWall()
 		float xo = ((i >> 0) % 2 - 0.5f) * bbWidth * 0.8f;
 		float yo = ((i >> 1) % 2 - 0.5f) * 0.1f;
 		float zo = ((i >> 2) % 2 - 0.5f) * bbWidth * 0.8f;
+		float headY = y + getHeadHeight() + yo;
+		if (headY > bb->y1 - 0.01f) headY = bb->y1 - 0.01f;
+
 		int xt = Mth::floor(x + xo);
-		int yt = Mth::floor(y + getHeadHeight() + yo);
+		int yt = Mth::floor(headY);
 		int zt = Mth::floor(z + zo);
 		if (level->isSolidBlockingTile(xt, yt, zt))
 		{

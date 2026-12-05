@@ -30,6 +30,7 @@ MultiplayerLocalPlayer::MultiplayerLocalPlayer(Minecraft *minecraft, Level *leve
     lastSneaked = false;
 	lastIdle = false;
 	lastSprinting = false;
+	lastSwimming = false;
     positionReminder = 0;
 
     this->connection = connection;
@@ -100,6 +101,15 @@ void MultiplayerLocalPlayer::sendPosition()
 		else connection->send(std::make_shared<PlayerCommandPacket>(shared_from_this(), PlayerCommandPacket::STOP_SPRINTING));
 
 		lastSprinting = sprinting;
+	}
+
+	bool swimming = isSwimming();
+	if (swimming != lastSwimming)
+	{
+		if (swimming) connection->send(std::make_shared<PlayerCommandPacket>(shared_from_this(), PlayerCommandPacket::START_SWIMMING));
+		else connection->send(std::make_shared<PlayerCommandPacket>(shared_from_this(), PlayerCommandPacket::STOP_SWIMMING));
+
+		lastSwimming = swimming;
 	}
 
     bool sneaking = isSneaking();

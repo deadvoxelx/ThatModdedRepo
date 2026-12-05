@@ -15,6 +15,8 @@ public:
 	static const int STOP_IDLEANIM;
 	static const int RIDING_JUMP;
 	static const int OPEN_INVENTORY;
+	static const int START_SWIMMING;
+	static const int STOP_SWIMMING;
 
 	// 4J Added
 	// 4J-PB - Making this host only setting

@@ -391,7 +391,7 @@ void PlayerConnection::handleMovePlayer(shared_ptr<MovePlayerPacket> packet)
 #endif
 		}
 		player->absMoveTo(xt, yt, zt, yRotT, xRotT);
-
+		player->updateSize();
 		bool newOk = level->getCubes(player, player->bb->copy()->shrink(r, r, r))->empty();
 		if (oldOk && (fail || !newOk) && !player->isSleeping())
 		{
@@ -433,6 +433,8 @@ void PlayerConnection::handleMovePlayer(shared_ptr<MovePlayerPacket> packet)
 
 void PlayerConnection::teleport(double x, double y, double z, float yRot, float xRot, bool sendPacket /*= true*/)
 {
+	player->setSwimming(false);
+
 	synched = false;
 	xLastOk = x;
 	yLastOk = y;
@@ -872,6 +874,14 @@ void PlayerConnection::handlePlayerCommand(shared_ptr<PlayerCommandPacket> packe
 	else if (packet->action == PlayerCommandPacket::STOP_SPRINTING)
 	{
 		player->setSprinting(false);
+	}
+	else if (packet->action == PlayerCommandPacket::START_SWIMMING)
+	{
+		player->setSwimming(true);
+	}
+	else if (packet->action == PlayerCommandPacket::STOP_SWIMMING)
+	{
+		player->setSwimming(false);
 	}
 	else if (packet->action == PlayerCommandPacket::STOP_SLEEPING)
 	{

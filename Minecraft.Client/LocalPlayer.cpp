@@ -290,16 +290,34 @@ void LocalPlayer::aiStep()
 		setSprinting(true);
 	}
 #endif
+	{
+		int feetY = Mth::floor(bb->y0 + 0.001f);
+		Material *currentMaterial = level->getMaterial(Mth::floor(x), feetY, Mth::floor(z));
+		Material *aboveMaterial = level->getMaterial(Mth::floor(x), feetY + 1, Mth::floor(z));
+		Material *belowMaterial = level->getMaterial(Mth::floor(x), Mth::floor(bb->y0 - 1.1f), Mth::floor(z));
+		Vec3 *look = getLookAngle();
+		bool keepSprintForInput = forwardEnoughToContinueSprint;
+
+		if (isInWater() && !abilities.flying && !isSwimming() && isSprinting() && keepSprintForInput && input->xa <= 0.8f && input->xa >= -0.8f && riding == nullptr)
+		{
+			setSwimming(true);
+		}
+		else if (isSwimming())
+		{
+			bool stopForBlocks = !keepSprintForInput && !aboveMaterial->blocksMotion() && !currentMaterial->blocksMotion();
+			bool stopForView = belowMaterial == Material::air && (look->y > 0.7071f || look->y < -0.7071f);
+			if (!isInWater() || stopForBlocks || stopForView)
+			{
+				setSwimming(false);
+			}
+		}
+	}
+
 	//Voxel - updated; Blindness now stops running properly
-	if (isSprinting() && (!forwardEnoughToContinueSprint || !enoughFoodToSprint || hasEffect(MobEffect::blindness) || isSneaking()))
+	if (isSprinting() && (!forwardEnoughToContinueSprint || !enoughFoodToSprint || hasEffect(MobEffect::blindness) || isSneaking()) && !isSwimming())
 	{
 		setSprinting(false);
 	}	
-
-	if (shouldUseSwimmingPose())
-	{
-		if (ySlideOffset < 2.2f) ySlideOffset = 2.2f;
-	}
 
 	// 4J Stu - Fix for #52705 - Customer Encountered: Player can fly in bed while being in Creative mode.
 	if (!isSleeping() && (abilities.mayfly || isAllowedToFly() ))
@@ -447,6 +465,12 @@ void LocalPlayer::aiStep()
 	}
 
 	Player::aiStep();
+
+	if (isSwimming())
+	{
+		ySlideOffset = heightOffset - 0.55f;
+		y = bb->y0 + heightOffset - ySlideOffset;
+	}
 
 	// 4J-PB - If we're in Creative Mode, allow flying on ground
 	if(!abilities.mayfly && !isAllowedToFly() )
@@ -1159,15 +1183,18 @@ bool LocalPlayer::checkInTile(double x, double y, double z)
 	int yTile = Mth::floor(y);
 	int zTile = Mth::floor(z);
 
+	int yTopTile = Mth::floor(bb->y1 - 0.01f);
+	if (yTopTile < yTile) yTopTile = yTile;
+
 	double xd = x - xTile;
 	double zd = z - zTile;
 
-	if (isSolidBlock(xTile, yTile, zTile) || isSolidBlock(xTile, yTile + 1, zTile))
+	if (isSolidBlock(xTile, yTile, zTile) || isSolidBlock(xTile, yTopTile, zTile))
 	{
-		bool west = !isSolidBlock(xTile - 1, yTile, zTile) && !isSolidBlock(xTile - 1, yTile + 1, zTile);
-		bool east = !isSolidBlock(xTile + 1, yTile, zTile) && !isSolidBlock(xTile + 1, yTile + 1, zTile);
-		bool north = !isSolidBlock(xTile, yTile, zTile - 1) && !isSolidBlock(xTile, yTile + 1, zTile - 1);
-		bool south = !isSolidBlock(xTile, yTile, zTile + 1) && !isSolidBlock(xTile, yTile + 1, zTile + 1);
+		bool west = !isSolidBlock(xTile - 1, yTile, zTile) && !isSolidBlock(xTile - 1, yTopTile, zTile);
+		bool east = !isSolidBlock(xTile + 1, yTile, zTile) && !isSolidBlock(xTile + 1, yTopTile, zTile);
+		bool north = !isSolidBlock(xTile, yTile, zTile - 1) && !isSolidBlock(xTile, yTopTile, zTile - 1);
+		bool south = !isSolidBlock(xTile, yTile, zTile + 1) && !isSolidBlock(xTile, yTopTile, zTile + 1);
 
 		int dir = -1;
 		double closest = 9999;

@@ -165,22 +165,25 @@ public:
 
 	// 4J added
 	static const int MAX_UPDATES = 256;
+	static const int MAX_UPDATE_LEVELS = 64;
 
 	// Each of these need to be duplicated for each level in the current game. As we currently only have 2 (over/nether), making this constant
-	static Level 				*m_level[6];
-	static int					m_updateChunkX[6][LEVEL_CHUNKS_TO_UPDATE_MAX];
-	static int					m_updateChunkZ[6][LEVEL_CHUNKS_TO_UPDATE_MAX];
-	static int					m_updateChunkCount[6];
-	static int					m_updateTileX[6][MAX_UPDATES];
-	static int					m_updateTileY[6][MAX_UPDATES];
-	static int					m_updateTileZ[6][MAX_UPDATES];
-	static int					m_updateTileCount[6];
-	static int					m_randValue[6];
+	static Level 				*m_level[MAX_UPDATE_LEVELS];
+	static int					m_updateChunkX[MAX_UPDATE_LEVELS][LEVEL_CHUNKS_TO_UPDATE_MAX];
+	static int					m_updateChunkZ[MAX_UPDATE_LEVELS][LEVEL_CHUNKS_TO_UPDATE_MAX];
+	static int					m_updateChunkCount[MAX_UPDATE_LEVELS];
+	static int					m_updateTileX[MAX_UPDATE_LEVELS][MAX_UPDATES];
+	static int					m_updateTileY[MAX_UPDATE_LEVELS][MAX_UPDATES];
+	static int					m_updateTileZ[MAX_UPDATE_LEVELS][MAX_UPDATES];
+	static int					m_updateTileCount[MAX_UPDATE_LEVELS];
+	static int					m_randValue[MAX_UPDATE_LEVELS];
 
 	static C4JThread::EventArray*	m_updateTrigger;
-	static CRITICAL_SECTION		m_updateCS[6];
+	static CRITICAL_SECTION		m_updateCS[MAX_UPDATE_LEVELS];
 
 	static C4JThread*			m_updateThread;
+	static int 	m_updateLevelCount;
+	static void startUpdateThread();
 	static int 	runUpdate(void* lpParam);
 
 };

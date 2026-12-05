@@ -122,12 +122,12 @@ protected:
 	// values that need to be sent to clients in SMP
 	shared_ptr<SynchedEntityData> entityData;
 
-private:
+protected:
 	// shared flags that are sent to clients (max 8)
 	static const int DATA_SHARED_FLAGS_ID = 0;
 	static const int FLAG_ONFIRE = 0;
 	static const int FLAG_SNEAKING = 1;
-	//static const int FLAG_ = 2;
+	static const int FLAG_SWIMMING = 2;
 	static const int FLAG_SPRINTING = 3;
 	static const int FLAG_USING_ITEM = 4;
 	static const int FLAG_INVISIBLE = 5;

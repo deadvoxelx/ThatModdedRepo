@@ -13,8 +13,6 @@ NetherrackTile::NetherrackTile(int id) : Tile(id, Material::netherrack)
 
 bool NetherrackTile::use(Level *level, int x, int y, int z, shared_ptr<Player> player, int clickedFace, float clickX, float clickY, float clickZ, bool soundOnly)
 {
-	if (level->isClientSide) return true;
-
 	// Base
 	int bTile = level->getTile(x, y - 1, z);
 	int xTile = level->getTile(x + 1, y - 1, z);
@@ -39,6 +37,8 @@ bool NetherrackTile::use(Level *level, int x, int y, int z, shared_ptr<Player> p
 		{
 			if (cTile == Tile::goldBlock_Id && cTile2 == Tile::goldBlock_Id && cTile3 == Tile::goldBlock_Id && cTile4 == Tile::goldBlock_Id)
 			{
+				if (level->isClientSide) return true;
+
 				for (int dx = -1; dx <= 1; dx++)
 				{
 					for (int dy = -1; dy <= 2; dy++)
