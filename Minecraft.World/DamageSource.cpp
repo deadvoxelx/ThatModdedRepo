@@ -142,6 +142,7 @@ DamageSource::DamageSource(ChatPacket::EChatPacketMessage msgId, ChatPacket::ECh
 	exhaustion = FoodConstants::EXHAUSTION_ATTACK;
 	isFireSource = false;
 	_isProjectile = false;
+	_scalesWithDifficulty = false;
 	_isMagic = false;
 	_isExplosion = false;
 	_isCritical = false;

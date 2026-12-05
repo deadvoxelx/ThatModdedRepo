@@ -502,6 +502,7 @@ void PreStitchedTextureMap::allocateModTextureCells()
 		if (cell < 0)
 		{	// If the atlas is full, it falls back to vanilla textures
 			// I should expand the atlas sizes soon...
+			// Welp im doin that now since that limit has been encountered
 			app.DebugPrintf("Ruby Launcher: the %s atlas is full...\n", atlasName);
 		}
 		else if (!request.filePath.empty() && loadModTextures(RubyPaths::toWide(request.filePath), request.iconName, pixels))
@@ -1142,7 +1143,7 @@ void PreStitchedTextureMap::loadUVs()
 	else
 	{
 		float horizRatio = 1.0f/16.0f;
-		float vertRatio = 1.0f/32.0f;
+		float vertRatio = 1.0f/64.0f;
 
 		ADD_ICON(0,		0,	L"grass_top")
 		texturesByName[L"grass_top"]->setFlags(Icon::IS_GRASS_TOP);			// 4J added for faster determination of texture type in tesselation

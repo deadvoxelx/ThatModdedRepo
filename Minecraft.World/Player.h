@@ -188,11 +188,13 @@ public:
 	void prepareCustomTextures();
 	virtual void rideTick();
 	virtual void resetPos();
+	virtual void teleportTo(double x, double y, double z);
 
 protected:
 	virtual void serverAiStep();
+
+public:
 	void updateSize();
-	bool shouldUseSwimmingPose();
 
 public:
 	virtual void aiStep();
@@ -341,6 +343,7 @@ public:
 	virtual void travel(float xa, float ya);
 	virtual float getSpeed();
 	bool isSwimming();
+	void setSwimming(bool swimming);
 	virtual void checkMovementStatistiscs(double dx, double dy, double dz);
 
 private:

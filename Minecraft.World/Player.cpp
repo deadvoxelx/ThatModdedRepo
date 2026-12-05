@@ -846,11 +846,18 @@ void Player::rideTick()
 
 void Player::resetPos()
 {
+	setSwimming(false);
 	heightOffset = 1.62f;
 	setSize(0.6f, 1.8f);
 	LivingEntity::resetPos();
 	setHealth(getMaxHealth());
 	deathTime = 0;
+}
+
+void Player::teleportTo(double x, double y, double z)
+{
+	setSwimming(false);
+	LivingEntity::teleportTo(x, y, z);
 }
 
 void Player::serverAiStep()
@@ -952,6 +959,7 @@ void Player::increaseScore(int amount)
 
 void Player::die(DamageSource *source)
 {
+	setSwimming(false);
 	LivingEntity::die(source);
 	setSize(0.2f, 0.2f);
 	setPos(x, y, z);
@@ -1606,6 +1614,7 @@ void Player::magicCrit(shared_ptr<Entity> entity)
 
 void Player::respawn()
 {
+	setSwimming(false);
 	deathFadeCounter=0;
 }
 
@@ -1983,35 +1992,46 @@ float Player::getSpeed()
 
 bool Player::isSwimming()
 {
-	return isInWater() && isSprinting() && !abilities.flying && riding == nullptr && !isSleeping();
+	return getSharedFlag(FLAG_SWIMMING) && !abilities.flying && riding == nullptr && !isSleeping();
 }
 
-bool Player::shouldUseSwimmingPose()
+void Player::setSwimming(bool swimming)
 {
-	if (isSwimming())
-	{
-		return true;
-	}
-	return false;
+	setSharedFlag(FLAG_SWIMMING, swimming);
 }
 
 void Player::updateSize()
 {
-	if (shouldUseSwimmingPose())
+	if (isSwimming() && !isInWater())
 	{
-		setSize(0.6f, 0.85f);
+		setSwimming(false);
+	}
+
+	float width = 0.6f;
+	float height = 1.8f;
+	if (isSwimming())
+	{
+		height = 0.6f;
 	}
 	else if (isSneaking())
 	{
-		setSize(0.6f, 1.4f);
+		height = 1.4f;
 	}
 	else if (isSleeping())
 	{
-		setSize(0.2f, 0.2f);
+		width = 0.2f;
+		height = 0.2f;
 	}
-	else
+
+	if (width == bbWidth && height == bbHeight)
 	{
-		setSize(0.6f, 1.8f);
+		return;
+	}
+
+	AABB *resized = AABB::newTemp(bb->x0, bb->y0, bb->z0, bb->x0 + width, bb->y0 + height, bb->z0 + width);
+	if (riding != nullptr || level->getCubes(shared_from_this(), resized, true)->empty())
+	{
+		setSize(width, height);
 	}
 }
 
@@ -2437,6 +2457,7 @@ bool Player::shouldShowName()
 
 void Player::restoreFrom(shared_ptr<Player> oldPlayer, bool restoreAll)
 {
+	setSwimming(false);
 	if(restoreAll)
 	{
 		inventory->replaceWith(oldPlayer->inventory);

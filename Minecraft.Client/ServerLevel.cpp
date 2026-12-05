@@ -31,6 +31,7 @@
 #include "../Minecraft.World/FallingTile.h"
 #include "../Minecraft.World/net.minecraft.network.packet.h"
 #include "../Minecraft.World/Mth.h"
+#include "../Minecraft.World/DimensionSlots.h"
 #include "../Minecraft.World/StructurePiece.h"
 #include "../Minecraft.Client/ServerLevelListener.h"
 #include "../Minecraft.World/WeighedTreasure.h"
@@ -44,34 +45,25 @@ WeighedTreasureArray ServerLevel::RANDOM_BONUS_ITEMS;
 
 C4JThread* ServerLevel::m_updateThread = nullptr;
 C4JThread::EventArray* ServerLevel::m_updateTrigger;
-CRITICAL_SECTION ServerLevel::m_updateCS[6];
+int ServerLevel::m_updateLevelCount = 0;
+CRITICAL_SECTION ServerLevel::m_updateCS[MAX_UPDATE_LEVELS];
 
-Level *ServerLevel::m_level[6];
-int	   ServerLevel::m_updateChunkX[6][LEVEL_CHUNKS_TO_UPDATE_MAX];
-int	   ServerLevel::m_updateChunkZ[6][LEVEL_CHUNKS_TO_UPDATE_MAX];
-int	   ServerLevel::m_updateChunkCount[6];
-int	   ServerLevel::m_updateTileX[6][MAX_UPDATES];
-int	   ServerLevel::m_updateTileY[6][MAX_UPDATES];
-int	   ServerLevel::m_updateTileZ[6][MAX_UPDATES];
-int	   ServerLevel::m_updateTileCount[6];
-int	   ServerLevel::m_randValue[6];
+Level *ServerLevel::m_level[MAX_UPDATE_LEVELS];
+int	   ServerLevel::m_updateChunkX[MAX_UPDATE_LEVELS][LEVEL_CHUNKS_TO_UPDATE_MAX];
+int	   ServerLevel::m_updateChunkZ[MAX_UPDATE_LEVELS][LEVEL_CHUNKS_TO_UPDATE_MAX];
+int	   ServerLevel::m_updateChunkCount[MAX_UPDATE_LEVELS];
+int	   ServerLevel::m_updateTileX[MAX_UPDATE_LEVELS][MAX_UPDATES];
+int	   ServerLevel::m_updateTileY[MAX_UPDATE_LEVELS][MAX_UPDATES];
+int	   ServerLevel::m_updateTileZ[MAX_UPDATE_LEVELS][MAX_UPDATES];
+int	   ServerLevel::m_updateTileCount[MAX_UPDATE_LEVELS];
+int	   ServerLevel::m_randValue[MAX_UPDATE_LEVELS];
 
 void ServerLevel::staticCtor()
 {
-	m_updateTrigger  = new C4JThread::EventArray(6);
-	InitializeCriticalSection(&m_updateCS[0]);
-	InitializeCriticalSection(&m_updateCS[1]);
-	InitializeCriticalSection(&m_updateCS[2]);
-	InitializeCriticalSection(&m_updateCS[3]);
-	InitializeCriticalSection(&m_updateCS[4]);
-	InitializeCriticalSection(&m_updateCS[5]);
-
-	m_updateThread = new C4JThread(runUpdate, nullptr, "Tile update");
-	m_updateThread->SetProcessor(CPU_CORE_TILE_UPDATE);
-#ifdef __ORBIS__
-	m_updateThread->SetPriority(THREAD_PRIORITY_BELOW_NORMAL);	// On Orbis, this core is also used for Matching 2, and that priority of that seems to be always at default no matter what we set it to. Prioritise this below Matching 2.
-#endif
-	m_updateThread->Run();
+	for (int i = 0; i < MAX_UPDATE_LEVELS; ++i)
+	{
+		InitializeCriticalSection(&m_updateCS[i]);
+	}
 
 	RANDOM_BONUS_ITEMS =  WeighedTreasureArray(20);
 
@@ -99,11 +91,31 @@ void ServerLevel::staticCtor()
 
 };
 
+void ServerLevel::startUpdateThread()
+{
+	if (m_updateTrigger != nullptr) return;
+
+	int levelCount = DimensionSlots::count();
+	if (levelCount < 1) levelCount = 1;
+	if (levelCount > MAX_UPDATE_LEVELS) levelCount = MAX_UPDATE_LEVELS;
+	m_updateLevelCount = levelCount;
+
+	m_updateTrigger = new C4JThread::EventArray(levelCount);
+
+	m_updateThread = new C4JThread(runUpdate, nullptr, "Tile update");
+	m_updateThread->SetProcessor(CPU_CORE_TILE_UPDATE);
+#ifdef __ORBIS__
+	m_updateThread->SetPriority(THREAD_PRIORITY_BELOW_NORMAL);
+#endif
+	m_updateThread->Run();
+}
+
 ServerLevel::ServerLevel(MinecraftServer *server, shared_ptr<LevelStorage>levelStorage, const wstring& levelName, int dimension, LevelSettings *levelSettings) : Level(levelStorage, levelName, levelSettings, Dimension::getNew(dimension), false)
 {
 	InitializeCriticalSection(&m_limiterCS);
 	InitializeCriticalSection(&m_tickNextTickCS);
 	InitializeCriticalSection(&m_csQueueSendTileUpdates);
+	startUpdateThread();
 	m_fallingTileCount = 0;
 	m_primedTntCount = 0;
 
@@ -185,19 +197,12 @@ ServerLevel::~ServerLevel()
 	DeleteCriticalSection(&m_tickNextTickCS);
 
 	// Make sure that the update thread isn't actually doing any updating
-	EnterCriticalSection(&m_updateCS[0]);
-	LeaveCriticalSection(&m_updateCS[0]);
-	EnterCriticalSection(&m_updateCS[1]);
-	LeaveCriticalSection(&m_updateCS[1]);
-	EnterCriticalSection(&m_updateCS[2]);
-	LeaveCriticalSection(&m_updateCS[2]);
-	EnterCriticalSection(&m_updateCS[3]);
-	LeaveCriticalSection(&m_updateCS[3]);
-	EnterCriticalSection(&m_updateCS[4]);
-	LeaveCriticalSection(&m_updateCS[4]);
-	EnterCriticalSection(&m_updateCS[5]);
-	LeaveCriticalSection(&m_updateCS[5]);
-	m_updateTrigger->ClearAll();
+	for (int iLev = 0; iLev < m_updateLevelCount; ++iLev)
+	{
+		EnterCriticalSection(&m_updateCS[iLev]);
+		LeaveCriticalSection(&m_updateCS[iLev]);
+	}
+	if (m_updateTrigger != nullptr) m_updateTrigger->ClearAll();
 }
 
 
@@ -416,28 +421,8 @@ void ServerLevel::validateSpawn()
 // up much beyond this in normal play anyway, and we need some finite limit).
 void ServerLevel::tickTiles()
 {
-	// Index into the arrays used by the update thread
-	int iLev = 0;
-	if( dimension->id == -1 )
-	{
-		iLev = 1;
-	}
-	else if( dimension->id == 1 )
-	{
-		iLev = 2;
-	}
-	else if( dimension->id == 2 )
-	{
-		iLev = 3;
-	}
-	else if( dimension->id == 3 )
-	{
-		iLev = 4;
-	}
-	else if( dimension->id == 4 )
-	{
-		iLev = 5;
-	}
+	int iLev = DimensionSlots::indexOf(dimension->id);
+	if( iLev < 0 || iLev >= m_updateLevelCount ) iLev = 0;
 	chunksToPoll.clear();
 
 	unsigned int tickCount = 0;
@@ -1581,7 +1566,7 @@ int ServerLevel::runUpdate(void* lpParam)
 		// 4J Stu - Grass and Lava ticks currently take up the majority of all tile updates, so I am limiting them
 		int grassTicks = 0;
 		int lavaTicks = 0;
-		for( unsigned int iLev = 0; iLev < 6; ++iLev )
+		for( int iLev = 0; iLev < m_updateLevelCount; ++iLev )
 		{
 			EnterCriticalSection(&m_updateCS[iLev]);
 			for( int i = 0; i < m_updateChunkCount[iLev]; i++ )
