@@ -27,6 +27,7 @@ namespace
 	const int ATLAS_CELL = 16;
 	const int ATLAS_COLUMNS = 16;
 	const int ATLAS_ROWS = 32;
+	const int TERRAIN_ATLAS_ROWS = 64;
 
 	bool loadModTextures(const std::wstring &filePath, const std::string &iconName, vector<int> &pixels)
 	{	// Reading mod textures from a mods texture folder
@@ -428,9 +429,10 @@ void PreStitchedTextureMap::allocateModTextureCells()
 {	// Voxel - Create the mod cells in the base atlas so the game actually knows to use them
 	// Otherwise the game will just ignore the "empty cells" since theyre not already defined
 	const vector<RubyModTexture> &requests = RubyLoader::getModTextures();
-	bool taken[ATLAS_ROWS][ATLAS_COLUMNS];
 	const bool terrainAtlas = (iconType == Icon::TYPE_TERRAIN);
 	const char *atlasName = terrainAtlas ? "terrain" : "items";
+	const int atlasRows = terrainAtlas ? TERRAIN_ATLAS_ROWS : ATLAS_ROWS;
+	bool taken[TERRAIN_ATLAS_ROWS][ATLAS_COLUMNS];
 
 	int lastUsedRow = -1;
 	int next = (lastUsedRow + 1) * ATLAS_COLUMNS;
@@ -443,7 +445,7 @@ void PreStitchedTextureMap::allocateModTextureCells()
 	if (iconType != Icon::TYPE_TERRAIN && iconType != Icon::TYPE_ITEM) return;
 	if (requests.empty()) return;
 
-	for (int row = 0; row < ATLAS_ROWS; ++row)
+	for (int row = 0; row < atlasRows; ++row)
 	{
 		for (int col = 0; col < ATLAS_COLUMNS; ++col)
 		{
@@ -456,11 +458,11 @@ void PreStitchedTextureMap::allocateModTextureCells()
 		StitchedTexture *icon = static_cast<StitchedTexture *>(entry.second);
 
 		const int col0 = static_cast<int>(icon->getU0() * ATLAS_COLUMNS + 0.5f);
-		const int row0 = static_cast<int>(icon->getV0() * ATLAS_ROWS + 0.5f);
+		const int row0 = static_cast<int>(icon->getV0() * atlasRows + 0.5f);
 		const int col1 = static_cast<int>(icon->getU1() * ATLAS_COLUMNS + 0.5f);
-		const int row1 = static_cast<int>(icon->getV1() * ATLAS_ROWS + 0.5f);
+		const int row1 = static_cast<int>(icon->getV1() * atlasRows + 0.5f);
 
-		for (int row = row0; row < row1 && row < ATLAS_ROWS; ++row)
+		for (int row = row0; row < row1 && row < atlasRows; ++row)
 		{
 			if (row < 0) continue;
 
@@ -483,7 +485,7 @@ void PreStitchedTextureMap::allocateModTextureCells()
 
 		int cell = -1;
 
-		for (int i = next; i < ATLAS_ROWS * ATLAS_COLUMNS; ++i)
+		for (int i = next; i < atlasRows * ATLAS_COLUMNS; ++i)
 		{
 			const int row = i / ATLAS_COLUMNS;
 			const int col = i % ATLAS_COLUMNS;
@@ -513,7 +515,7 @@ void PreStitchedTextureMap::allocateModTextureCells()
 			modTexture.col = cell % ATLAS_COLUMNS;
 			modTexture.pixels.swap(pixels);
 			modTextures.push_back(modTexture);
-			texturesByName[name] = new SimpleIcon(name, textureFileBaseName(RubyPaths::toWide(request.filePath)), static_cast<float>(modTexture.col) / ATLAS_COLUMNS, static_cast<float>(modTexture.row) / ATLAS_ROWS, static_cast<float>(modTexture.col + 1) / ATLAS_COLUMNS, static_cast<float>(modTexture.row + 1) / ATLAS_ROWS);
+			texturesByName[name] = new SimpleIcon(name, textureFileBaseName(RubyPaths::toWide(request.filePath)), static_cast<float>(modTexture.col) / ATLAS_COLUMNS, static_cast<float>(modTexture.row) / atlasRows, static_cast<float>(modTexture.col + 1) / ATLAS_COLUMNS, static_cast<float>(modTexture.row + 1) / atlasRows);
 
 			++packed;
 			if (packedFirstRow < 0) packedFirstRow = modTexture.row;
