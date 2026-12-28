@@ -87,34 +87,13 @@ bool AphalafBoss::hurt(DamageSource *source, float dmg)
 	if (source->isExplosion()) return false;
 
 	shared_ptr<Entity> directEntity = source->getDirectEntity();
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_ARROW)
-	{
-		return false;
-	}
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DART)
-	{
-		return false;
-	}
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DARTENCHANTED)
-	{
-		return false;
-	}
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DARTPOISON)
-	{
-		return false;
-	}
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DARTNETHANIUM)
-	{
-		return false;
-	}
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_ENDERMAN)
-	{
-		return false;
-	}
-	if (directEntity != nullptr && directEntity->GetType() == eTYPE_WHITE_ENDERMAN)
-	{
-		return false;
-	}
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_ARROW) return false;
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DART) return false;
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DARTENCHANTED) return false;
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DARTPOISON) return false;
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_DARTNETHANIUM) return false;
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_ENDERMAN) return false;
+	if (directEntity != nullptr && directEntity->GetType() == eTYPE_WHITE_ENDERMAN) return false;
 
 	if (Monster::hurt(source, dmg))
 	{
@@ -210,23 +189,14 @@ void AphalafBoss::tick()
 
 	if ((range1 != nullptr) && (range2 != nullptr))
 	{
-		if (getRandom()->nextInt(25) < 1)
-		{
-			explode1();
-		}
+		if (getRandom()->nextInt(25) < 1) explode1();
 	}
 	else if ((range1 == nullptr) && (range2 != nullptr))
 	{
-		if (getRandom()->nextInt(25) < 1)
-		{
-			explode2();
-		}
+		if (getRandom()->nextInt(25) < 1) explode2();
 	}
 
-	if (!level->isClientSide)
-	{
-		yAttack();
-	}
+	if (!level->isClientSide) yAttack();
 }
 
 void AphalafBoss::yAttack()
@@ -268,26 +238,32 @@ void AphalafBoss::yAttack()
 
 void AphalafBoss::explode1()
 {
-	float r = 3.0f;
-	level->explode(shared_from_this(), x + 8, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z + 8, r, false);
-	level->explode(shared_from_this(), x - 8, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z - 8, r, false);
-	level->explode(shared_from_this(), x + 7, y, z + 7, r, false);
-	level->explode(shared_from_this(), x - 7, y, z + 7, r, false);
-	level->explode(shared_from_this(), x - 7, y, z - 7, r, false);
-	level->explode(shared_from_this(), x + 7, y, z - 7, r, false);
+	if (!level->isClientSide)
+	{
+		float r = 3.0f;
+		level->explode(shared_from_this(), x + 8, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z + 8, r, false);
+		level->explode(shared_from_this(), x - 8, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z - 8, r, false);
+		level->explode(shared_from_this(), x + 7, y, z + 7, r, false);
+		level->explode(shared_from_this(), x - 7, y, z + 7, r, false);
+		level->explode(shared_from_this(), x - 7, y, z - 7, r, false);
+		level->explode(shared_from_this(), x + 7, y, z - 7, r, false);
+	}
 }
 
 void AphalafBoss::explode2()
 {
-	float r = 3.0f;
-	level->explode(shared_from_this(), x + 16, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z + 16, r, false);
-	level->explode(shared_from_this(), x - 16, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z - 16, r, false);
-	level->explode(shared_from_this(), x + 14, y, z + 14, r, false);
-	level->explode(shared_from_this(), x - 14, y, z + 14, r, false);
-	level->explode(shared_from_this(), x - 14, y, z - 14, r, false);
-	level->explode(shared_from_this(), x + 14, y, z - 14, r, false);
+	if (!level->isClientSide)
+	{
+		float r = 3.0f;
+		level->explode(shared_from_this(), x + 16, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z + 16, r, false);
+		level->explode(shared_from_this(), x - 16, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z - 16, r, false);
+		level->explode(shared_from_this(), x + 14, y, z + 14, r, false);
+		level->explode(shared_from_this(), x - 14, y, z + 14, r, false);
+		level->explode(shared_from_this(), x - 14, y, z - 14, r, false);
+		level->explode(shared_from_this(), x + 14, y, z - 14, r, false);
+	}
 }

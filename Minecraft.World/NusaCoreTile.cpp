@@ -59,9 +59,8 @@ NusaCoreTile::NusaCoreTile(int id, Material *material) : Tile(id, material)
 Icon *NusaCoreTile::getTexture(int face, int data)
 {
 	if (face == Facing::UP || face == Facing::DOWN) return iconTop;
-	data = data & 1;
-	data = (data & 1) == TYPE_ACTIVE ? TYPE_ACTIVE : TYPE_DEFAULT;
-	return icons[data];
+	if (id == Tile::nusaCoreActive_Id || (data & 1) == TYPE_ACTIVE) return icons[TYPE_ACTIVE];
+	return icons[TYPE_DEFAULT];
 }
 
 void NusaCoreTile::registerIcons(IconRegister *iconRegister)
@@ -103,9 +102,6 @@ void NusaCoreTile::tick(Level *level, int x, int y, int z, Random *random)
 		}
 		else
 		{
-			this->setLightEmission(0.0f);
-			level->setData(x, y, z, TYPE_DEFAULT, Tile::UPDATE_CLIENTS);
-			
 			level->removeTile(x, y, z);
 			level->removeTile(x, y - 1, z);
 			for (int dx = -6; dx <= 6; dx++)
@@ -130,13 +126,11 @@ void NusaCoreTile::tick(Level *level, int x, int y, int z, Random *random)
 			shared_ptr<Nusagar> nusagar = make_shared<Nusagar>(level);
 			nusagar->moveTo(x, y + 2, z, 0, 0);
 			level->addEntity(nusagar);
-			
 		}
 	}
 	else if ((level->getData(x, y, z) & 1) == TYPE_ACTIVE)
 	{
-		this->setLightEmission(0.0f);
-		level->setData(x, y, z, TYPE_DEFAULT, Tile::UPDATE_CLIENTS);
+		level->setTileAndData(x, y, z, Tile::nusaCore_Id, TYPE_DEFAULT, Tile::UPDATE_CLIENTS);
 	}
 }
 
@@ -173,11 +167,10 @@ bool NusaCoreTile::use(Level *level, int x, int y, int z, shared_ptr<Player> pla
 
 	if (level->dimension->id == 4)
 	{
-		this->setLightEmission(0.5f);
-		level->setData(x, y, z, NusaCoreTile::TYPE_ACTIVE, Tile::UPDATE_CLIENTS);
+		level->setTileAndData(x, y, z, Tile::nusaCoreActive_Id, NusaCoreTile::TYPE_ACTIVE, Tile::UPDATE_CLIENTS);
 		level->playSound(x, y, z, eSoundType_RANDOM_NUSAGAR_SUMMONED, 6.0f, 1.0f);
 		spawnSmokeRing(level, x, y, z, level->random);
-		level->addToTickNextTick(x, y, z, id, CORE_CYCLE_DELAY);
+		level->addToTickNextTick(x, y, z, Tile::nusaCoreActive_Id, CORE_CYCLE_DELAY);
 		return true;
 	}
 	else if (level->dimension->id == 2)

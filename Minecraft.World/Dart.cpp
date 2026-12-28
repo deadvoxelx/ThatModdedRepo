@@ -188,14 +188,12 @@ void Dart::tick()
 		}
 	}
 
-
 	if (xRotO == 0 && yRotO == 0) 
 	{
 		double sd = sqrt(xd * xd + zd * zd);
 		yRotO = yRot = static_cast<float>(atan2(xd, zd) * 180 / PI);
 		xRotO = xRot = static_cast<float>(atan2(yd, sd) * 180 / PI);
 	}
-
 
 	{
 		int t = level->getTile(xTile, yTile, zTile);
@@ -208,7 +206,6 @@ void Dart::tick()
 				inGround = true;
 			}
 		}
-
 	}
 
 	if (shakeTime > 0) shakeTime--;
@@ -227,20 +224,15 @@ void Dart::tick()
 			life = 0;
 			flightTime = 0;
 			return;
-		} 
-
+		}
 		else 
 		{
 			life++;
 			if (life == 20 * 60) remove();
 			return;
 		}
-	} 
-	
-	else 
-	{
-		flightTime++;
 	}
+	else flightTime++;
 
 	Vec3 *from = Vec3::newTemp(x, y, z);
 	Vec3 *to = Vec3::newTemp(x + xd, y + yd, z + zd);
@@ -248,10 +240,7 @@ void Dart::tick()
 
 	from = Vec3::newTemp(x, y, z);
 	to = Vec3::newTemp(x + xd, y + yd, z + zd);
-	if (res != nullptr)
-	{
-		to = Vec3::newTemp(res->pos->x, res->pos->y, res->pos->z);
-	}
+	if (res != nullptr) to = Vec3::newTemp(res->pos->x, res->pos->y, res->pos->z);
 	shared_ptr<Entity> hitEntity = nullptr;
 	vector<shared_ptr<Entity> > objects = *level->getEntities(shared_from_this(), this->bb->expand(xd, yd, zd)->grow(1, 1, 1));
 	double nearest = 0;
@@ -283,10 +272,7 @@ void Dart::tick()
 	if ( (res != nullptr) && (res->entity != nullptr) && res->entity->instanceof(eTYPE_PLAYER))
 	{
 		shared_ptr<Player> player = dynamic_pointer_cast<Player>(res->entity);
-		if ( player->abilities.invulnerable || ((owner != nullptr) && (owner->instanceof(eTYPE_PLAYER) && !dynamic_pointer_cast<Player>(owner)->canHarmPlayer(player))))
-		{
-			res = nullptr;
-		}
+		if ( player->abilities.invulnerable || ((owner != nullptr) && (owner->instanceof(eTYPE_PLAYER) && !dynamic_pointer_cast<Player>(owner)->canHarmPlayer(player)))) res = nullptr;
 	}
 
 	if (res != nullptr)
@@ -299,21 +285,12 @@ void Dart::tick()
 			if(isCritDart()) dmg += random->nextInt(dmg / 2 + 2);
 
 			DamageSource *damageSource = nullptr;
-			if (owner == nullptr)
-			{
-				damageSource = DamageSource::dart(dynamic_pointer_cast<Dart>(shared_from_this()), shared_from_this());
-			}
-			else
-			{
-				damageSource = DamageSource::dart(dynamic_pointer_cast<Dart>(shared_from_this()), owner);
-			}
+			if (owner == nullptr) damageSource = DamageSource::dart(dynamic_pointer_cast<Dart>(shared_from_this()), shared_from_this());
+			else damageSource = DamageSource::dart(dynamic_pointer_cast<Dart>(shared_from_this()), owner);
 
 			if(!res->entity->isInvulnerable())
 			{
-				if (isOnFire() && res->entity->GetType() != eTYPE_ENDERMAN)
-				{
-					res->entity->setOnFire(5);
-				}
+				if (isOnFire() && res->entity->GetType() != eTYPE_ENDERMAN) res->entity->setOnFire(5);
 			}
 
 			if(res->entity->hurt(damageSource, dmg))
@@ -322,28 +299,17 @@ void Dart::tick()
 				{
 					shared_ptr<LivingEntity> mob = dynamic_pointer_cast<LivingEntity>(res->entity);
 
-					if (!level->isClientSide)
-					{
-						mob->setArrowCount(mob->getArrowCount() + 1);
-					}
+					if (!level->isClientSide) mob->setArrowCount(mob->getArrowCount() + 1);
+
 					if (knockback > 0)
 					{
 						float pushLen = sqrt(xd * xd + zd * zd);
-						if (pushLen > 0)
-						{
-							res->entity->push(xd * knockback * .6f / pushLen, 0.1, zd * knockback * .6f / pushLen);
-						}
+						if (pushLen > 0) res->entity->push(xd * knockback * .6f / pushLen, 0.1, zd * knockback * .6f / pushLen);
 					}
 
-					if (owner != nullptr)
-					{
-						ThornsEnchantment::doThornsAfterAttack(owner, mob, random);
-					}
+					if (owner != nullptr) ThornsEnchantment::doThornsAfterAttack(owner, mob, random);
 
-					if (owner != nullptr && res->entity != owner && owner->GetType() == eTYPE_SERVERPLAYER)
-					{
-						dynamic_pointer_cast<ServerPlayer>(owner)->connection->send(std::make_shared<GameEventPacket>(GameEventPacket::SUCCESSFUL_BOW_HIT, 0));
-					}
+					if (owner != nullptr && res->entity != owner && owner->GetType() == eTYPE_SERVERPLAYER) dynamic_pointer_cast<ServerPlayer>(owner)->connection->send(std::make_shared<GameEventPacket>(GameEventPacket::SUCCESSFUL_BOW_HIT, 0));
 				}
 				playSound( eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
 				if (res->entity->GetType() != eTYPE_ENDERDRAGON) remove();
@@ -383,10 +349,7 @@ void Dart::tick()
 			shakeTime = 7;
 			setCritDart(false);
 
-			if (lastTile != 0 && Tile::tiles[lastTile] != nullptr)
-			{
-				Tile::tiles[lastTile]->entityInside(level, xTile, yTile, zTile, shared_from_this() );
-			}
+			if (lastTile != 0 && Tile::tiles[lastTile] != nullptr) Tile::tiles[lastTile]->entityInside(level, xTile, yTile, zTile, shared_from_this() );
 		}
 	}
 	delete res;
@@ -407,15 +370,11 @@ void Dart::tick()
 	yRot = static_cast<float>(atan2(xd, zd) * 180 / PI);
 	xRot = static_cast<float>(atan2(yd, sd) * 180 / PI);
 
-	while (xRot - xRotO < -180)
-		xRotO -= 360;
-	while (xRot - xRotO >= 180)
-		xRotO += 360;
+	while (xRot - xRotO < -180) xRotO -= 360;
+	while (xRot - xRotO >= 180) xRotO += 360;
 
-	while (yRot - yRotO < -180)
-		yRotO -= 360;
-	while (yRot - yRotO >= 180)
-		yRotO += 360;
+	while (yRot - yRotO < -180) yRotO -= 360;
+	while (yRot - yRotO >= 180) yRotO += 360;
 
 	xRot = xRotO + (xRot - xRotO) * 0.2f;
 	yRot = yRotO + (yRot - yRotO) * 0.2f;
@@ -460,30 +419,18 @@ void Dart::readAdditionalSaveData(CompoundTag *tag)
 	xTile = tag->getShort(L"xTile");
 	yTile = tag->getShort(L"yTile");
 	zTile = tag->getShort(L"zTile");
-	if (tag->contains(L"inTileId"))
-	{
-		lastTile = tag->getShort(L"inTileId") & 0x1ff;
-	}
-	else
-	{
-		lastTile = tag->getByte(L"inTile") & 0x1ff;
-	}
+
+	if (tag->contains(L"inTileId")) lastTile = tag->getShort(L"inTileId") & 0x1ff;
+	else lastTile = tag->getByte(L"inTile") & 0x1ff;
+
 	lastData = tag->getByte(L"inData") & 0xff;
 	shakeTime = tag->getByte(L"shake") & 0xff;
 	inGround = tag->getByte(L"inGround") == 1;
-	if (tag->contains(L"damage"))
-	{
-		baseDamage = tag->getDouble(L"damage");
-	}
 
-	if (tag->contains(L"pickup"))
-	{
-		pickup = tag->getByte(L"pickup");
-	}
-	else if (tag->contains(L"player"))
-	{
-		pickup = tag->getBoolean(L"player") ? PICKUP_ALLOWED : PICKUP_DISALLOWED;
-	}
+	if (tag->contains(L"damage")) baseDamage = tag->getDouble(L"damage");
+
+	if (tag->contains(L"pickup")) pickup = tag->getByte(L"pickup");
+	else if (tag->contains(L"player")) pickup = tag->getBoolean(L"player") ? PICKUP_ALLOWED : PICKUP_DISALLOWED;
 }
 
 void Dart::playerTouch(shared_ptr<Player> player)
@@ -494,10 +441,7 @@ void Dart::playerTouch(shared_ptr<Player> player)
 
 	if (pickup == PICKUP_ALLOWED)
 	{
-		if (!player->inventory->add(std::make_shared<ItemInstance>(Item::dartGold, 1)))
-		{
-			bRemove = false;
-		}
+		if (!player->inventory->add(std::make_shared<ItemInstance>(Item::dartGold, 1))) bRemove = false;
 	}
 
 	if (bRemove)
@@ -541,14 +485,8 @@ bool Dart::isAttackable()
 void Dart::setCritDart(bool critDart)
 {
 	byte flags = entityData->getByte(ID_FLAGS);
-	if (critDart)
-	{
-		entityData->set(ID_FLAGS, static_cast<byte>(flags | FLAG_CRIT));
-	}
-	else
-	{
-		entityData->set(ID_FLAGS, static_cast<byte>(flags & ~FLAG_CRIT));
-	}
+	if (critDart) entityData->set(ID_FLAGS, static_cast<byte>(flags | FLAG_CRIT));
+	else entityData->set(ID_FLAGS, static_cast<byte>(flags & ~FLAG_CRIT));
 }
 
 bool Dart::isCritDart()

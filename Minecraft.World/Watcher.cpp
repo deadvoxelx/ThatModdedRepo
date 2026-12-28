@@ -8,6 +8,7 @@
 #include "net.minecraft.world.entity.h"
 #include "net.minecraft.world.entity.ai.attributes.h"
 #include "net.minecraft.world.entity.ai.goal.h"
+#include "net.minecraft.world.entity.ai.goal.target.h"
 #include "net.minecraft.world.entity.ai.navigation.h"
 #include "net.minecraft.world.entity.item.h"
 #include "net.minecraft.world.entity.monster.h"
@@ -16,8 +17,6 @@
 #include "Watcher.h"
 #include "..\Minecraft.Client\Textures.h"
 #include "MobCategory.h"
-
-
 
 Watcher::Watcher(Level *level) : Monster( level )
 {

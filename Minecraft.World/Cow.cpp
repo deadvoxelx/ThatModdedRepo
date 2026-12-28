@@ -92,14 +92,8 @@ void Cow::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
 	count = random->nextInt(3) + 1 + random->nextInt(1 + playerBonusLevel);
 	for (int i = 0; i < count; i++)
 	{
-		if (isOnFire())
-		{
-			spawnAtLocation(Item::beef_cooked_Id, 1);
-		}
-		else
-		{
-			spawnAtLocation(Item::beef_raw_Id, 1);
-		}
+		if (isOnFire()) spawnAtLocation(Item::beef_cooked_Id, 1);
+		else spawnAtLocation(Item::beef_raw_Id, 1);
 	}
 }
 
@@ -110,15 +104,8 @@ bool Cow::mobInteract(shared_ptr<Player> player)
 	{
 		player->awardStat(GenericStats::cowsMilked(),GenericStats::param_cowsMilked());
 
-		if (item->count-- == 0) 
-		{
-			player->inventory->setItem(player->inventory->selected, std::make_shared<ItemInstance>(Item::bucket_milk));
-		} 
-		else if (!player->inventory->add(std::make_shared<ItemInstance>(Item::bucket_milk))) 
-		{
-			player->drop(std::make_shared<ItemInstance>(Item::bucket_milk));
-		}
-		
+		if (item->count-- == 0) player->inventory->setItem(player->inventory->selected, std::make_shared<ItemInstance>(Item::bucket_milk));
+		else if (!player->inventory->add(std::make_shared<ItemInstance>(Item::bucket_milk))) player->drop(std::make_shared<ItemInstance>(Item::bucket_milk));
 		return true;
 	}
 	return Animal::mobInteract(player);
@@ -158,22 +145,10 @@ MobGroupData *Cow::finalizeMobSpawn(MobGroupData *groupData, int extraData)
 {
 	groupData = Animal::finalizeMobSpawn(groupData);
 
-	if (getRandom()->nextInt(4) == 0)
-	{
-		setCowType(TYPE_DEFAULT);
-	}
-	if (getRandom()->nextInt(4) == 1)
-	{
-		setCowType(TYPE_BROWN);
-	}
-	if (getRandom()->nextInt(4) == 2)
-	{
-		setCowType(TYPE_BLACK);
-	}
-	if (getRandom()->nextInt(4) == 3)
-	{
-		setCowType(TYPE_INVERT);
-	}
+	if (getRandom()->nextInt(4) == 0) setCowType(TYPE_DEFAULT);
+	if (getRandom()->nextInt(4) == 1) setCowType(TYPE_BROWN);
+	if (getRandom()->nextInt(4) == 2) setCowType(TYPE_BLACK);
+	if (getRandom()->nextInt(4) == 3) setCowType(TYPE_INVERT);
 
 	return groupData;
 }

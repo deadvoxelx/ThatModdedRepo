@@ -76,10 +76,7 @@ void Chicken::aiStep()
 	if (!onGround && flapping < 1) flapping = 1;
 	flapping *= 0.9;
 
-	if (!onGround && yd < 0) 
-	{
-		yd *= 0.6;
-	}
+	if (!onGround && yd < 0) yd *= 0.6;
 
 	flap += flapping * 2;
 
@@ -92,13 +89,11 @@ void Chicken::aiStep()
 			eggTime = random->nextInt(20 * 60 * 5) + 20 * 60 * 5;
 		}
 	}
-
 }
 
 void Chicken::causeFallDamage(float distance) 
 {
 }
-
 
 int Chicken::getAmbientSound() 
 {
@@ -134,14 +129,8 @@ void Chicken::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
 		spawnAtLocation(Item::feather_Id, 1);
 	}
 	// and some meat
-	if (this->isOnFire()) 
-	{
-		spawnAtLocation(Item::chicken_cooked_Id, 1);
-	}
-	else
-	{
-		spawnAtLocation(Item::chicken_raw_Id, 1);
-	}
+	if (this->isOnFire()) spawnAtLocation(Item::chicken_cooked_Id, 1);
+	else spawnAtLocation(Item::chicken_raw_Id, 1);
 }
 
 void Chicken::addAdditonalSaveData(CompoundTag *entityTag, CompoundTag *tag)
@@ -205,18 +194,9 @@ MobGroupData *Chicken::finalizeMobSpawn(MobGroupData *groupData, int extraData)
 {
 	groupData = Animal::finalizeMobSpawn(groupData);
 
-	if (getRandom()->nextInt(3) == 0)
-	{
-		setChickenType(TYPE_DEFAULT);
-	}
-	if (getRandom()->nextInt(3) == 1)
-	{
-		setChickenType(TYPE_BLACK);
-	}
-	if (getRandom()->nextInt(3) == 2)
-	{
-		setChickenType(TYPE_RED);
-	}
+	if (getRandom()->nextInt(3) == 0) setChickenType(TYPE_DEFAULT);
+	if (getRandom()->nextInt(3) == 1) setChickenType(TYPE_BLACK);
+	if (getRandom()->nextInt(3) == 2) setChickenType(TYPE_RED);
 
 	return groupData;
 }

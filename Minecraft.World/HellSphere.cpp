@@ -4,12 +4,8 @@
 #include "net.minecraft.world.damagesource.h"
 #include "HellSphere.h"
 
-
-
 void HellSphere::_init()
 {
-	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
-	// the derived version of the function is called
 	this->defineSynchedData();
 }
 
@@ -39,7 +35,9 @@ void HellSphere::onHit(HitResult *res)
 		delete damageSource;
 	}
 	for (int i = 0; i < 8; i++)
-		level->addParticle(eParticleType_snowballpoof, x, y, z, 0, 0, 0);
+	{
+		level->addParticle(eParticleType_flame, x, y, z, 0, 0, 0);
+	}
 	if (!level->isClientSide)
 	{
 		remove();

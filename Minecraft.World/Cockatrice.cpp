@@ -73,10 +73,7 @@ void Cockatrice::aiStep()
 	if (!onGround && flapping < 1) flapping = 1;
 	flapping *= 0.9;
 
-	if (!onGround && yd < 0) 
-	{
-		yd *= 0.6;
-	}
+	if (!onGround && yd < 0) yd *= 0.6;
 
 	flap += flapping * 2;
 }

@@ -7,8 +7,6 @@
 #include "../Minecraft.Client/PlayerConnection.h"
 #include "ThrownEnderpearl.h"
 
-
-
 ThrownEnderpearl::ThrownEnderpearl(Level *level) : Throwable(level)
 {
 	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
@@ -57,10 +55,7 @@ void ThrownEnderpearl::onHit(HitResult *res)
 			{
 				if(!serverPlayer->connection->done && serverPlayer->level == this->level)
 				{
-					if (getOwner()->isRiding())
-					{
-						getOwner()->ride(nullptr);
-					}
+					if (getOwner()->isRiding()) getOwner()->ride(nullptr);
 					getOwner()->teleportTo(x, y, z);
 					getOwner()->fallDistance = 0;
 					getOwner()->hurt(DamageSource::fall, 5);

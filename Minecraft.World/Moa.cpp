@@ -74,14 +74,8 @@ void Moa::registerAttributes()
 
 	getAttribute(SharedMonsterAttributes::MOVEMENT_SPEED)->setBaseValue(0.3f);
 
-	if (isTame())
-	{
-		getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(TAME_HEALTH);
-	}
-	else
-	{
-		getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(START_HEALTH);
-	}
+	if (isTame()) getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(TAME_HEALTH);
+	else getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(START_HEALTH);
 }
 
 bool Moa::useNewAi()
@@ -96,14 +90,8 @@ void Moa::causeFallDamage(float distance)
 void Moa::setTarget(shared_ptr<LivingEntity> target)
 {
 	TamableAnimal::setTarget(target);
-	if ( target == nullptr )
-	{
-		setAngry(false);
-	}
-	else if(!isTame())
-	{
-		setAngry(true);
-	}
+	if ( target == nullptr ) setAngry(false);
+	else if(!isTame()) setAngry(true);
 }
 
 bool Moa::canSpawn()
@@ -176,10 +164,7 @@ void Moa::aiStep()
 	if (!onGround && flappingM < 1) flappingM = 1;
 	flappingM *= 0.9;
 
-	if (!onGround && yd < 0) 
-	{
-		yd *= 0.6;
-	}
+	if (!onGround && yd < 0) yd *= 0.6;
 
 	flapM += flappingM * 2;
 }
@@ -218,10 +203,7 @@ void Moa::travel(float xa, float ya)
 	ya = livingRider->yya;
 
 	// move much slower backwards
-	if (ya <= 0)
-	{
-		ya *= .25f;
-	}
+	if (ya <= 0) ya *= .25f;
 
 	if (playerJumpPendingScale > 0 && !isEntityJumping && onGround)
 	{
@@ -266,10 +248,7 @@ void Moa::travel(float xa, float ya)
 	double dx = x - xo;
 	double dz = z - zo;
 	float wst = Mth::sqrt(dx * dx + dz * dz) * 4.0f;
-	if (wst > 1.0f)
-	{
-		wst = 1.0f;
-	}
+	if (wst > 1.0f) wst = 1.0f;
 
 	walkAnimSpeed += (wst - walkAnimSpeed) * 0.4f;
 	walkAnimPos += walkAnimSpeed;
@@ -277,14 +256,8 @@ void Moa::travel(float xa, float ya)
 
 void Moa::onPlayerJump(int jumpAmount)
 {
-	if (onGround)
-	{
-		playerJumpPendingScale = 1.0f;
-	}
-	else if (!moaAirJumpUsed)
-	{
-		moaAirJumpPending = true;
-	}
+	if (onGround) playerJumpPendingScale = 1.0f;
+	else if (!moaAirJumpUsed) moaAirJumpPending = true;
 }
 
 bool Moa::hurt(DamageSource *source, float dmg) 
@@ -302,10 +275,7 @@ bool Moa::hurt(DamageSource *source, float dmg)
 	if (isInvulnerable()) return false;
 	shared_ptr<Entity> sourceEntity = source->getEntity();
 	sitGoal->wantToSit(false);
-	if (sourceEntity != nullptr && !(sourceEntity->instanceof(eTYPE_PLAYER) || sourceEntity->instanceof(eTYPE_ARROW))) 
-	{
-		dmg = (dmg + 1) / 2;
-	}
+	if (sourceEntity != nullptr && !(sourceEntity->instanceof(eTYPE_PLAYER) || sourceEntity->instanceof(eTYPE_ARROW))) dmg = (dmg + 1) / 2;
 	return TamableAnimal::hurt(source, dmg);
 }
 
@@ -319,14 +289,8 @@ void Moa::setTame(bool value)
 {
 	TamableAnimal::setTame(value);
 
-	if (value)
-	{
-		getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(TAME_HEALTH);
-	}
-	else
-	{
-		getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(START_HEALTH);
-	}
+	if (value) getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(TAME_HEALTH);
+	else getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(START_HEALTH);
 }
 
 void Moa::tame(const wstring &wsOwnerUUID, bool bDisplayTamingParticles, bool bSetSitting) 
@@ -356,10 +320,7 @@ bool Moa::mobInteract(shared_ptr<Player> player)
 				if (player->abilities.instabuild==false)
 				{
 					item->count--;
-					if (item->count <= 0) 
-					{
-						player->inventory->setItem(player->inventory->selected, nullptr);
-					}
+					if (item->count <= 0) player->inventory->setItem(player->inventory->selected, nullptr);
 				}
 				return true;
 			}			
@@ -396,10 +357,7 @@ bool Moa::mobInteract(shared_ptr<Player> player)
 			if (player->abilities.instabuild==false)
 			{
 				item->count--;
-				if (item->count <= 0)
-				{
-					player->inventory->setItem(player->inventory->selected, nullptr);
-				}
+				if (item->count <= 0) player->inventory->setItem(player->inventory->selected, nullptr);
 			}
 
 			if (!level->isClientSide) 
@@ -416,14 +374,10 @@ bool Moa::mobInteract(shared_ptr<Player> player)
 					level->broadcastEntityEvent(shared_from_this(), EntityEvent::TAMING_FAILED);
 				}
 			}
-
 			return true;
 		}
 
-		if((item != nullptr) && isFood(item))
-		{
-			return false;
-		}
+		if((item != nullptr) && isFood(item)) return false;
 	}
 	player->swing();
 	return TamableAnimal::mobInteract(player);
@@ -431,7 +385,7 @@ bool Moa::mobInteract(shared_ptr<Player> player)
 
 void Moa::handleEntityEvent(byte id) 
 {
-		TamableAnimal::handleEntityEvent(id);
+	TamableAnimal::handleEntityEvent(id);
 }
 
 bool Moa::isFood(shared_ptr<ItemInstance> item)
@@ -449,14 +403,8 @@ bool Moa::isAngry()
 void Moa::setAngry(bool value) 
 {
 	byte current = entityData->getByte(DATA_FLAGS_ID);
-	if (value) 
-	{
-		entityData->set(DATA_FLAGS_ID, static_cast<byte>(current | 0x02));
-	} 
-	else
-	{
-		entityData->set(DATA_FLAGS_ID, static_cast<byte>(current & ~0x02));
-	}
+	if (value) entityData->set(DATA_FLAGS_ID, static_cast<byte>(current | 0x02));
+	else entityData->set(DATA_FLAGS_ID, static_cast<byte>(current & ~0x02));
 }
 
 int Moa::GetSynchedHealth()	
@@ -466,14 +414,11 @@ int Moa::GetSynchedHealth()
 
 shared_ptr<AgableMob> Moa::getBreedOffspring(shared_ptr<AgableMob> target)
 {
-	if( level->canCreateMore( GetType(), Level::eSpawnType_Breed) )
+	if( level->canCreateMore(GetType(), Level::eSpawnType_Breed) )
 	{
 		shared_ptr<Moa> pBabyMoa = std::make_shared<Moa>(level);
 
-		if(!getOwnerUUID().empty())
-		{
-			pBabyMoa->tame(getOwnerUUID(),false,false);
-		}
+		if(!getOwnerUUID().empty()) pBabyMoa->tame(getOwnerUUID(),false,false);
 		return pBabyMoa;
 	}
 	else
@@ -504,26 +449,14 @@ bool Moa::removeWhenFarAway()
 
 bool Moa::wantsToAttack(shared_ptr<LivingEntity> target, shared_ptr<LivingEntity> owner)
 {
-	if (target->GetType() == eTYPE_CREEPER || target->GetType() == eTYPE_GHAST)
-	{
-		return false;
-	}
+	if (target->GetType() == eTYPE_CREEPER || target->GetType() == eTYPE_GHAST) return false;
 	if (target->GetType() == eTYPE_MOA)
 	{
 		shared_ptr<Moa> moaTarget = dynamic_pointer_cast<Moa>(target);
-		if (moaTarget->isTame() && moaTarget->getOwner() == owner)
-		{
-			return false;
-		}
+		if (moaTarget->isTame() && moaTarget->getOwner() == owner) return false;
 	}
-	if ( target->instanceof(eTYPE_PLAYER) && owner->instanceof(eTYPE_PLAYER) && !dynamic_pointer_cast<Player>(owner)->canHarmPlayer(dynamic_pointer_cast<Player>(target) ))
-	{
-		return false;
-	}
-	if ((target->GetType() == eTYPE_HORSE) && dynamic_pointer_cast<EntityHorse>(target)->isTamed())
-	{
-		return false;
-	}
+	if ( target->instanceof(eTYPE_PLAYER) && owner->instanceof(eTYPE_PLAYER) && !dynamic_pointer_cast<Player>(owner)->canHarmPlayer(dynamic_pointer_cast<Player>(target)) ) return false;
+	if ((target->GetType() == eTYPE_HORSE) && dynamic_pointer_cast<EntityHorse>(target)->isTamed()) return false;
 	return true;
 }
 
@@ -531,18 +464,9 @@ MobGroupData *Moa::finalizeMobSpawn(MobGroupData *groupData, int extraData)
 {
 	groupData = TamableAnimal::finalizeMobSpawn(groupData);
 
-	if (getRandom()->nextInt(10) == 0)
-	{
-		setMoaType(TYPE_BLACK);
-	}
-	else if (getRandom()->nextInt(10) <= 5 && getRandom()->nextInt(10) > 0)
-	{
-		setMoaType(TYPE_WHITE);
-	}
-	else
-	{
-		setMoaType(TYPE_DEFAULT);
-	}
+	if (getRandom()->nextInt(10) == 0) setMoaType(TYPE_BLACK);
+	else if (getRandom()->nextInt(10) <= 5 && getRandom()->nextInt(10) > 0) setMoaType(TYPE_WHITE);
+	else setMoaType(TYPE_DEFAULT);
 
 	return groupData;
 }

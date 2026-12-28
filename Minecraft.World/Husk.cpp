@@ -142,7 +142,6 @@ bool Husk::doHurtTarget(shared_ptr<Entity> target)
 		{
 			dynamic_pointer_cast<LivingEntity>(target)->addEffect(new MobEffectInstance(MobEffect::hunger->id, 600, 0));
 		}
-
 		return true;
 	}
 	return false;

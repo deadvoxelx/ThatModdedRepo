@@ -13,7 +13,6 @@ using namespace std;
 #include "EggItem.h"
 #include "SoundTypes.h"
 
-
 EggItem::EggItem(int id) : Item( id )
 {
 	maxStackSize = 64;
@@ -21,10 +20,8 @@ EggItem::EggItem(int id) : Item( id )
 
 shared_ptr<ItemInstance> EggItem::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player) 
 {
-	if (!player->abilities.instabuild)
-	{
-		instance->count--;
-	}
+	if (!player->abilities.instabuild) instance->count--;
+
 	level->playEntitySound( player, eSoundType_RANDOM_BOW, 0.5f, 0.4f / (random->nextFloat() * 0.4f + 0.8f));
 	player->swing();
 	if (!level->isClientSide) level->addEntity(std::make_shared<ThrownEgg>(level, player));

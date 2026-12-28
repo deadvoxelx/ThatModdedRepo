@@ -28,23 +28,15 @@ HatchetItem::HatchetItem(int id, const Tier *tier) : DiggerItem (id, 6, tier, di
 
 float HatchetItem::getDestroySpeed(shared_ptr<ItemInstance> itemInstance, Tile *tile)
 {
-    if (tile != NULL && (tile->material == Material::wood  || tile->material == Material::plant || tile->material == Material::replaceable_plant || tile->material == Material::vegetable))
-	{
-        return speed;
-    }
+    if (tile != NULL && (tile->material == Material::wood  || tile->material == Material::plant || tile->material == Material::replaceable_plant || tile->material == Material::vegetable)) return speed;
+
     return DiggerItem::getDestroySpeed(itemInstance, tile);
 }
 
 bool HatchetItem::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<LivingEntity> mob, shared_ptr<LivingEntity> attacker) 
 {
 	itemInstance->hurtAndBreak(2, attacker);
-	if (id == Item::nethaniumAxe_Id)
-	{
-		mob->setOnFire(3);
-	}
-	if (id == Item::gravititeAxe_Id)
-	{
-		mob->yd = 1.0f;
-	}
+	if (id == Item::nethaniumAxe_Id) mob->setOnFire(3);
+	if (id == Item::gravititeAxe_Id) mob->yd = 1.0f;
 	return true;
 }

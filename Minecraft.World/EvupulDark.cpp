@@ -73,7 +73,6 @@ bool EvupulDark::hurt(DamageSource *source, float dmg)
 
 		return true;
 	}
-
 	return false;
 }
 
@@ -90,7 +89,6 @@ bool EvupulDark::doHurtTarget(shared_ptr<Entity> target)
 		{	//bc yes (:
 			dynamic_pointer_cast<LivingEntity>(target)->addEffect(new MobEffectInstance(MobEffect::blindness->id, 200, 0));
 		}	//no regrets
-
 		return true;
 	}
 	return false;

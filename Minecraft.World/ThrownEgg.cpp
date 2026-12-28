@@ -7,8 +7,6 @@
 #include "ThrownEgg.h"
 #include "MobCategory.h"
 
-
-
 void ThrownEgg::_init()
 {
 	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
@@ -58,10 +56,9 @@ void ThrownEgg::onHit(HitResult *res)
 	}
 
 	for (int i = 0; i < 8; i++)
-		level->addParticle(eParticleType_snowballpoof, x, y, z, 0, 0, 0);
-
-	if (!level->isClientSide)
 	{
-		remove();
+		level->addParticle(eParticleType_snowballpoof, x, y, z, 0, 0, 0);
 	}
+		
+	if (!level->isClientSide) remove();
 }

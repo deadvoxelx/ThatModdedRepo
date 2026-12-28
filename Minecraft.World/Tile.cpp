@@ -296,6 +296,7 @@ Tile *Tile::dungeonStone = NULL;
 Tile *Tile::dungeonLight = NULL;
 TreasureChestTile *Tile::treasureChest = NULL;
 
+Tile *Tile::nusaCoreActive = NULL;
 Tile *Tile::bossStone = NULL;
 Tile *Tile::nustone = NULL;
 Tile *Tile::nugrass = NULL;
@@ -624,7 +625,8 @@ void Tile::staticCtor()
 	Tile::dungeonStone = (new DungeonStoneTile(233))					->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(1.5f)->setExplodeable(10)->setSoundType(Tile::SOUND_STONE)->setIconName(L"carvedStone")->setDescriptionId(IDS_TILE_DUNGEON_STONE)->setUseDescriptionId(IDS_TILE_DUNGEON_STONE);
 	Tile::dungeonLight = (new DungeonLightTile(234))					->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setLightEmission(0.5f)->setDestroyTime(1.5f)->setExplodeable(10)->setSoundType(Tile::SOUND_STONE)->setIconName(L"carvedStone_light")->setDescriptionId(IDS_TILE_DUNGEON_STONE)->setUseDescriptionId(IDS_TILE_DUNGEON_STONE);
 	Tile::treasureChest = (TreasureChestTile *)(new TreasureChestTile(235))->setBaseItemTypeAndMaterial(Item::eBaseItemType_chest,	Item::eMaterial_stone)->setDestroyTime(-1)->setExplodeable(6000000)->setSoundType(Tile::SOUND_STONE)->setIconName(L"chest_treasure")->setDescriptionId(IDS_TILE_CHEST)->sendTileData()->setUseDescriptionId(IDS_DESC_CHEST);
-
+	
+	Tile::nusaCoreActive = (new NusaCoreTile(Tile::nusaCoreActive_Id, Material::metal))->setLightEmission(0.5f)->setDestroyTime(-1)->setExplodeable(6000000)->setSoundType(SOUND_METAL)->setIconName(L"nusaCoreActive_side")->setDescriptionId(IDS_TILE_NUSA_CORE)->setUseDescriptionId(IDS_TILE_NUSA_CORE)->setFireImmune()->setBlastImmune();
 	Tile::bossStone = (new Tile(245, Material::endStone))				->setLightEmission(4 / 16.0f)->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock,	Item::eMaterial_endStone)->setDestroyTime(3.0f)->setExplodeable(35)->setSoundType(SOUND_STONE)->setIconName(L"bossStone")->setDescriptionId(IDS_TILE_BOSS_STONE)->setUseDescriptionId(IDS_TILE_BOSS_STONE);
 	Tile::nustone = (new NustoneTile(246))								->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock,	Item::eMaterial_endStone)->setDestroyTime(3.0f)->setExplodeable(25)->setSoundType(SOUND_STONE)->setIconName(L"nustone")->setDescriptionId(IDS_TILE_NUSTONE)->setUseDescriptionId(IDS_TILE_NUSTONE);
 	Tile::nugrass = (new NugrassTile(247))								->setDestroyTime(3.0f)->setExplodeable(20)->setSoundType(SOUND_STONE)->setIconName(L"nugrass")->setDescriptionId(IDS_TILE_NUGRASS)->setUseDescriptionId(IDS_TILE_NUGRASS);

@@ -26,14 +26,10 @@ bool BoneVineTile::canSurvive(Level *level, int x, int y, int z)
 {
 	int above = level->getTile(x, y + 1, z);
 	Material *m = level->getMaterial(x, y + 1, z);
-	return above == Tile::boneVine_Id || above == Tile::netherLeaves_Id;
-	return m == Material::stone || Material::endStone  || Material::netherrack || Material::grass || Material::veloettGrass || Material::dirt || Material::sand || Material::wood;
+	return (above == Tile::boneVine_Id || above == Tile::netherLeaves_Id) || (m == Material::stone || m == Material::endStone  || m == Material::netherrack || m == Material::grass || m == Material::veloettGrass || m == Material::dirt || m == Material::sand || m == Material::wood);
 }
 
 void BoneVineTile::neighborChanged(Level *level, int x, int y, int z, int type)
 {
-	if (!canSurvive(level, x, y, z))
-	{
-		level->destroyTile(x, y, z, true);
-	}
+	if (!canSurvive(level, x, y, z)) level->destroyTile(x, y, z, true);
 }

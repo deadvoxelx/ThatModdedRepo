@@ -125,19 +125,13 @@ void Evupul::calculateFlight(float xa, float ya, float za)
 
 bool Evupul::isPushable()
 {
-	if (rider.lock() != nullptr)
-	{
-		return true;
-	}
+	if (rider.lock() != nullptr) return true;
 	return false;
 }
 
 bool Evupul::hasRider()
 {
-	if (rider.lock() != nullptr)
-	{
-		return true;
-	}
+	if (rider.lock() != nullptr) return true;
 	return false;
 }
 
@@ -236,10 +230,7 @@ MobGroupData *Evupul::finalizeMobSpawn(MobGroupData *groupData, int extraData)
 		setHealth(40);
 		xpReward = Enemy::XP_REWARD_LARGE;
 	}
-	else
-	{
-		setEvupulType(TYPE_DEFAULT);
-	}
+	else setEvupulType(TYPE_DEFAULT);
 
 	return groupData;
 }

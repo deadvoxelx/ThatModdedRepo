@@ -31,14 +31,9 @@ void DartShooterPoisonItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, 
 
 		level->playEntitySound(player, eSoundType_RANDOM_BOW, 1.0f, 1 / (random->nextFloat() * 0.4f + 1.2f) + pow * 0.5f);
 
-		if (infiniteDarts)
-		{
-			dart->pickup = Dart::PICKUP_CREATIVE_ONLY;
-		}
-		else
-		{
-			player->inventory->removeResource(Item::dartPoison_Id);
-		}
+		if (infiniteDarts) dart->pickup = Dart::PICKUP_CREATIVE_ONLY;
+		else player->inventory->removeResource(Item::dartPoison_Id);
+
 		if (!level->isClientSide) level->addEntity(dart);
 	}
 }
@@ -55,10 +50,8 @@ int DartShooterPoisonItem::getUseDuration(shared_ptr<ItemInstance> itemInstance)
 
 shared_ptr<ItemInstance> DartShooterPoisonItem::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	if (player->abilities.instabuild || player->inventory->hasResource(Item::dartPoison_Id))
-	{
-		player->startUsingItem(instance, getUseDuration(instance));
-	}
+	if (player->abilities.instabuild || player->inventory->hasResource(Item::dartPoison_Id)) player->startUsingItem(instance, getUseDuration(instance));
+
 	return instance;
 }
 

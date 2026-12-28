@@ -63,13 +63,10 @@ void WhiteEnderman::readAdditionalSaveData(CompoundTag *tag)
 shared_ptr<Entity> WhiteEnderman::findAttackTarget()
 {
 #ifndef _FINAL_BUILD
-	if(app.GetMobsDontAttackEnabled())
-	{
-		return shared_ptr<Player>();
-	}
+	if(app.GetMobsDontAttackEnabled()) return shared_ptr<Player>();
 #endif
 	if (angerTime == 0) return nullptr;
-	return nullptr;
+	return Monster::findAttackTarget();
 }
 
 void WhiteEnderman::aiStep()
@@ -79,18 +76,14 @@ void WhiteEnderman::aiStep()
 		AttributeInstance *speed = getAttribute(SharedMonsterAttributes::MOVEMENT_SPEED);
 		speed->removeModifier(SPEED_MODIFIER_ATTACKING);
 
-		if (attackTarget != nullptr)
-		{
-			speed->addModifier(new AttributeModifier(*SPEED_MODIFIER_ATTACKING));
-		}
+		if (attackTarget != nullptr) speed->addModifier(new AttributeModifier(*SPEED_MODIFIER_ATTACKING));
 	}
 
 	lastAttackTarget = attackTarget;
 
 	for (int i = 0; i < 2; i++)
 	{
-		level->addParticle(eParticleType_ender, x + (random->nextDouble() - 0.5) * bbWidth, y + random->nextDouble() * bbHeight - 0.25f, z + (random->nextDouble() - 0.5) * bbWidth,
-			(random->nextDouble() - 0.5) * 2, -random->nextDouble(), (random->nextDouble() - 0.5) * 2);
+		level->addParticle(eParticleType_ender, x + (random->nextDouble() - 0.5) * bbWidth, y + random->nextDouble() * bbHeight - 0.25f, z + (random->nextDouble() - 0.5) * bbWidth, (random->nextDouble() - 0.5) * 2, -random->nextDouble(), (random->nextDouble() - 0.5) * 2);
 	}
 
 	if (isOnFire())
@@ -100,16 +93,10 @@ void WhiteEnderman::aiStep()
 		aggroedByPlayer = false;
 	}
 
-	if (isCreepy() && !aggroedByPlayer && random->nextInt(100) == 0)
-	{
-		setCreepy(false);
-	}
+	if (isCreepy() && !aggroedByPlayer && random->nextInt(100) == 0) setCreepy(false);
 
 	jumping = false;
-	if (attackTarget != nullptr)
-	{
-		lookAt(attackTarget, 100, 100);
-	}
+	if (attackTarget != nullptr) lookAt(attackTarget, 100, 100);
 
 	if (!level->isClientSide && isAlive())
 	{
@@ -152,7 +139,9 @@ void WhiteEnderman::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
 	{
 		int count = random->nextInt(2 + playerBonusLevel);
 		for (int i = 0; i < count; i++)
+		{
 			spawnAtLocation(loot, 1);
+		}
 	}
 }
 
@@ -183,7 +172,6 @@ void WhiteEnderman::alert(shared_ptr<Entity> target)
 	attackTarget = target;
 	angerTime = 20 * 20 + random->nextInt(20 * 20);
 }
-
 
 bool WhiteEnderman::isCreepy()
 {

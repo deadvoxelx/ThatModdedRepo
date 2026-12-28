@@ -446,6 +446,7 @@ public:
 	static const int dungeonLight_Id = 234;
 	static const int treasureChest_Id = 235;
 
+	static const int nusaCoreActive_Id = 244;
 	static const int bossStone_Id = 245;
 	static const int nustone_Id = 246;
 	static const int nugrass_Id = 247;
@@ -719,6 +720,7 @@ public:
 	static Tile *dungeonLight;
 	static TreasureChestTile *treasureChest;
 
+	static Tile *nusaCoreActive;
 	static Tile *bossStone;
 	static Tile *nustone;
 	static Tile *nugrass;

@@ -159,8 +159,7 @@ bool Sheepuff::mobInteract(shared_ptr<Player> player)
 {
 	shared_ptr<ItemInstance> item = player->inventory->getSelected();
 
-	if (!player->isAllowedToInteract( shared_from_this() ))
-		return false;
+	if (!player->isAllowedToInteract( shared_from_this() )) return false;
 
 	if (item != nullptr && item->id == Item::shears->id && !isSheared() && !isBaby())
 	{

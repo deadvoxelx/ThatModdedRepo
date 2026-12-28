@@ -20,13 +20,13 @@ bool HealingStoneItem::isFoil(shared_ptr<ItemInstance> itemInstance)
 
 shared_ptr<ItemInstance> HealingStoneItem::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	if (!player->abilities.instabuild)
-	{
-		instance->count--;
-	}
 	if (id == Item::healingStone_Id)
 	{
-		if (!level->isClientSide) player->addEffect(new MobEffectInstance(MobEffect::regeneration->id, 600, 0));
+		if (!level->isClientSide)
+		{
+			player->addEffect(new MobEffectInstance(MobEffect::regeneration->id, 600, 0));
+			if (!player->abilities.instabuild) instance->count--;
+		}
 	}
 	if (id == Item::lifeShard_Id)
 	{
@@ -35,9 +35,9 @@ shared_ptr<ItemInstance> HealingStoneItem::use(shared_ptr<ItemInstance> instance
 			if (player->getHealth() < 20)
 			{
 				(player->setHealth(player->getMaxHealth()));
+				if (!player->abilities.instabuild) instance->count--;
 			}
 		}
 	}
-
 	return instance;
 }

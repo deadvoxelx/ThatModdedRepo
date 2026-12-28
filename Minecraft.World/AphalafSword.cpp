@@ -26,31 +26,20 @@ float AphalafSwordItem::getTierDamage()
 
 float AphalafSwordItem::getDestroySpeed(shared_ptr<ItemInstance> itemInstance, Tile *tile)
 {
-	if (tile->id == Tile::web_Id)
-	{
-		return 15;
-	}
+	if (tile->id == Tile::web_Id) return 15;
 
-	if (tile->id == Tile::gravel_Id || tile->id == Tile::lavaRock_Id || tile->id == Tile::quicksoil_Id)
-	{
-		return 1.5f;
-	}
+	if (tile->id == Tile::gravel_Id || tile->id == Tile::lavaRock_Id || tile->id == Tile::quicksoil_Id) return 1.5f;
 
 	Material *material = tile->material;
-	if (material == Material::plant || material == Material::replaceable_plant || material == Material::coral || material == Material::leaves || material == Material::vegetable || material == Material::dirt || material == Material::grass)
-	{
-		return 1.5f;
-	}
+	if (material == Material::plant || material == Material::replaceable_plant || material == Material::coral || material == Material::leaves || material == Material::vegetable || material == Material::dirt || material == Material::grass) return 1.5f;
+
 	return 1.0f;
 }
 
 bool AphalafSwordItem::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<LivingEntity> mob, shared_ptr<LivingEntity> attacker) 
 {
 	itemInstance->hurtAndBreak(1, attacker);
-	if ( mob->instanceof(eTYPE_LIVINGENTITY) )
-	{
-		dynamic_pointer_cast<LivingEntity>(mob)->addEffect(new MobEffectInstance(MobEffect::weakness->id, 200, 0));
-	}
+	if ( mob->instanceof(eTYPE_LIVINGENTITY) ) dynamic_pointer_cast<LivingEntity>(mob)->addEffect(new MobEffectInstance(MobEffect::weakness->id, 200, 0));
 	return true;
 }
 
@@ -107,10 +96,8 @@ const Item::Tier *AphalafSwordItem::getTier()
 
 bool AphalafSwordItem::isValidRepairItem(shared_ptr<ItemInstance> source, shared_ptr<ItemInstance> repairItem)
 {
-	if (tier->getTierItemId() == repairItem->id)
-	{
-		return true;
-	}
+	if (tier->getTierItemId() == repairItem->id) return true;
+
 	return Item::isValidRepairItem(source, repairItem);
 }
 

@@ -14,35 +14,17 @@ HoeItem::HoeItem(int id, const Tier *tier) : Item(id)
 
 float HoeItem::getDestroySpeed(shared_ptr<ItemInstance> itemInstance, Tile *tile)
 {
-	if (tile->id == Tile::leaves_Id)
-	{
-		return 8;
-	}
+	if (tile->id == Tile::leaves_Id) return 8;
 
-	if (tile->id == Tile::netherLeaves_Id)
-	{
-		return 8;
-	}
+	if (tile->id == Tile::netherLeaves_Id) return 8;
 
-	if (tile->id == Tile::hayBlock_Id)
-	{
-		return 5;
-	}
+	if (tile->id == Tile::hayBlock_Id) return 5;
 	
-	if (tile->id == Tile::sponge_Id)
-	{
-		return 5;
-	}
+	if (tile->id == Tile::sponge_Id) return 5;
 
-	if (tile->id == Tile::vine_Id)
-	{
-		return 10;
-	}
+	if (tile->id == Tile::vine_Id) return 10;
 
-	if (tile->id == Tile::netherVine_Id)
-	{
-		return 10;
-	}
+	if (tile->id == Tile::netherVine_Id) return 10;
 
 	return 1.0f;
 }
@@ -54,10 +36,7 @@ bool HoeItem::mineBlock(shared_ptr<ItemInstance> itemInstance, Level *level, int
 	{
 		if (!level->isClientSide)
 		{
-			if (random->nextInt(10) == 0)
-			{
-				owner->spawnAtLocation(Item::ambrosiumShard->id, 1);
-			}
+			if (random->nextInt(10) == 0) owner->spawnAtLocation(Item::ambrosiumShard->id, 1);
 		}
 	}
 	return true;

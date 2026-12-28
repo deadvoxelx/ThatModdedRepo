@@ -24,7 +24,7 @@ shared_ptr<ItemInstance> CloudParachuteItem::use(shared_ptr<ItemInstance> instan
 
 void CloudParachuteItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level* level, shared_ptr<Player> player, int durationLeft)
 {
-	itemInstance->count--;
+	if (!player->abilities.instabuild) itemInstance->count--;
 }
 
 int CloudParachuteItem::getUseDuration(shared_ptr<ItemInstance> itemInstance)
@@ -40,4 +40,4 @@ shared_ptr<ItemInstance> CloudParachuteItem::useTimeDepleted(shared_ptr<ItemInst
 UseAnim CloudParachuteItem::getUseAnimation(shared_ptr<ItemInstance> itemInstance)
 {
 	return UseAnim_block;
-} 
+}

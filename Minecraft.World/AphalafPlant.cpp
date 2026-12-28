@@ -173,44 +173,44 @@ void AphalafPlant::tick()
 
 	if ((range1 != nullptr) && (range2 != nullptr))
 	{
-		if (getRandom()->nextInt(25) < 1)
-		{
-			explode1();
-		}
+		if (getRandom()->nextInt(25) < 1) explode1();
 	}
 	else if ((range1 == nullptr) && (range2 != nullptr))
 	{
-		if (getRandom()->nextInt(25) < 1)
-		{
-			explode2();
-		}
+		if (getRandom()->nextInt(25) < 1) explode2();
 	}
 }
 
 void AphalafPlant::explode1()
 {
-	float r = 1.0f;
-	level->explode(shared_from_this(), x + 5, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z + 5, r, false);
-	level->explode(shared_from_this(), x - 5, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z - 5, r, false);
-	level->explode(shared_from_this(), x + 4, y, z + 4, r, false);
-	level->explode(shared_from_this(), x - 4, y, z + 4, r, false);
-	level->explode(shared_from_this(), x - 4, y, z - 4, r, false);
-	level->explode(shared_from_this(), x + 4, y, z - 4, r, false);
+	if (!level->isClientSide)
+	{
+		float r = 1.0f;
+		level->explode(shared_from_this(), x + 5, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z + 5, r, false);
+		level->explode(shared_from_this(), x - 5, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z - 5, r, false);
+		level->explode(shared_from_this(), x + 4, y, z + 4, r, false);
+		level->explode(shared_from_this(), x - 4, y, z + 4, r, false);
+		level->explode(shared_from_this(), x - 4, y, z - 4, r, false);
+		level->explode(shared_from_this(), x + 4, y, z - 4, r, false);
+	}
 }
 
 void AphalafPlant::explode2()
 {
-	float r = 1.0f;
-	level->explode(shared_from_this(), x + 10, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z + 10, r, false);
-	level->explode(shared_from_this(), x - 10, y, z, r, false);
-	level->explode(shared_from_this(), x, y, z - 10, r, false);
-	level->explode(shared_from_this(), x + 8, y, z + 8, r, false);
-	level->explode(shared_from_this(), x - 8, y, z + 8, r, false);
-	level->explode(shared_from_this(), x - 8, y, z - 8, r, false);
-	level->explode(shared_from_this(), x + 8, y, z - 8, r, false);
+	if (!level->isClientSide)
+	{
+		float r = 1.0f;
+		level->explode(shared_from_this(), x + 10, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z + 10, r, false);
+		level->explode(shared_from_this(), x - 10, y, z, r, false);
+		level->explode(shared_from_this(), x, y, z - 10, r, false);
+		level->explode(shared_from_this(), x + 8, y, z + 8, r, false);
+		level->explode(shared_from_this(), x - 8, y, z + 8, r, false);
+		level->explode(shared_from_this(), x - 8, y, z - 8, r, false);
+		level->explode(shared_from_this(), x + 8, y, z - 8, r, false);
+	}
 }
 
 MobGroupData* AphalafPlant::finalizeMobSpawn(MobGroupData* groupData, int extraData)

@@ -22,10 +22,7 @@ void FlyingCow::aiStep()
 {
 	Cow::aiStep();
 
-	if (!onGround && yd < 0) 
-	{
-		yd *= 0.6;
-	}
+	if (!onGround && yd < 0) yd *= 0.6;
 }
 
 void FlyingCow::causeFallDamage(float distance) 

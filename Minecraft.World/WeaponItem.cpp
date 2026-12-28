@@ -22,38 +22,21 @@ float WeaponItem::getTierDamage()
 
 float WeaponItem::getDestroySpeed(shared_ptr<ItemInstance> itemInstance, Tile *tile)
 {
-	if (tile->id == Tile::web_Id)
-	{
-		// swords can quickly cut web
-		return 15;
-	}
+	if (tile->id == Tile::web_Id) return 15;
 
-	if (tile->id == Tile::gravel_Id || tile->id == Tile::lavaRock_Id || tile->id == Tile::quicksoil_Id)
-	{
-		return 1.5f;
-	}
+	if (tile->id == Tile::gravel_Id || tile->id == Tile::lavaRock_Id || tile->id == Tile::quicksoil_Id) return 1.5f;
 
-	// this change modifies which tiles the swords can destroy in creative
-	// mode (>1 == yes)
 	Material *material = tile->material;
-	if (material == Material::plant || material == Material::replaceable_plant || material == Material::coral || material == Material::leaves || material == Material::vegetable || material == Material::dirt || material == Material::grass)
-	{
-		return 1.5f;
-	}
+	if (material == Material::plant || material == Material::replaceable_plant || material == Material::coral || material == Material::leaves || material == Material::vegetable || material == Material::dirt || material == Material::grass) return 1.5f;
+
 	return 1.0f;
 }
 
 bool WeaponItem::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<LivingEntity> mob, shared_ptr<LivingEntity> attacker) 
 {
 	itemInstance->hurtAndBreak(1, attacker);
-	if (id == Item::nethaniumSword_Id)
-	{
-		mob->setOnFire(3);
-	}
-	if (id == Item::gravititeSword_Id)
-	{
-		mob->yd = 1.0f;
-	}
+	if (id == Item::nethaniumSword_Id) mob->setOnFire(3);
+	if (id == Item::gravititeSword_Id) mob->yd = 1.0f;
 	if (id == Item::vampireBlade_Id)
 	{
 		if (random->nextInt(3) == 0) attacker->setHealth(attacker->getHealth() + 2);
@@ -106,10 +89,8 @@ const Item::Tier *WeaponItem::getTier()
 
 bool WeaponItem::isValidRepairItem(shared_ptr<ItemInstance> source, shared_ptr<ItemInstance> repairItem)
 {
-	if (tier->getTierItemId() == repairItem->id)
-	{
-		return true;
-	}
+	if (tier->getTierItemId() == repairItem->id) return true;
+
 	return Item::isValidRepairItem(source, repairItem);
 }
 

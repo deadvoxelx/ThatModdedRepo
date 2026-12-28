@@ -65,10 +65,7 @@ void Pigman::newServerAiStep()
 
 	if (!level->isClientSide && tradeTimer > 0)
 	{
-		if (--tradeTimer <= 0)
-		{
-			finishTradeOffer();
-		}
+		if (--tradeTimer <= 0) finishTradeOffer();
 	}
 }
 
@@ -82,16 +79,12 @@ bool Pigman::mobInteract(shared_ptr<Player> player)
 
 		if (!level->isClientSide)
 		{
-			if (!player->abilities.instabuild)
-			{
-				item->count--;
-			}
+			if (!player->abilities.instabuild) item->count--;
 
 			tradeTimer = GOLD_INGOT_HOLD_TICKS;
 			playSound(eSoundType_MOB_PIG_AMBIENT, 1.0f, 1.0f);
 			setEquippedSlot(SLOT_WEAPON, std::make_shared<ItemInstance>(Item::goldIngot_Id, 1, 0));
 		}
-
 		return true;
 	}
 
@@ -132,10 +125,7 @@ void Pigman::readAdditionalSaveData(CompoundTag *tag)
 	Animal::readAdditionalSaveData(tag);
 
 	shared_ptr<ItemInstance> carried = getCarriedItem();
-	if (carried != nullptr && carried->id == Item::goldIngot_Id)
-	{
-		setEquippedSlot(SLOT_WEAPON, nullptr);
-	}
+	if (carried != nullptr && carried->id == Item::goldIngot_Id) setEquippedSlot(SLOT_WEAPON, nullptr);
 }
 
 int Pigman::getAmbientSound() 
@@ -170,14 +160,8 @@ void Pigman::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
 
 	for (int i = 0; i < count; i++)
 	{
-		if (isOnFire())
-		{
-			spawnAtLocation(Item::porkChop_cooked_Id, 1);
-		}
-		else
-		{
-			spawnAtLocation(Item::porkChop_raw_Id, 1);
-		}
+		if (isOnFire()) spawnAtLocation(Item::porkChop_cooked_Id, 1);
+		else spawnAtLocation(Item::porkChop_raw_Id, 1);
 	}
 }
 

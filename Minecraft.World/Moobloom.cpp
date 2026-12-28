@@ -19,20 +19,6 @@ Moobloom::Moobloom(Level *level) : Cow(level)
 bool Moobloom::mobInteract(shared_ptr<Player> player)
 {
 	shared_ptr<ItemInstance> item = player->inventory->getSelected();
-	/*if (item != nullptr && item->id == Item::bowl_Id && getAge() >= 0)
-	{
-		if (item->count == 1) 
-		{
-			player->inventory->setItem(player->inventory->selected, std::make_shared<ItemInstance>(Item::mushroomStew));
-			return true;
-		}
-
-		if (player->inventory->add(std::make_shared<ItemInstance>(Item::mushroomStew)) && !player->abilities.instabuild) 
-		{
-			player->inventory->removeItem(player->inventory->selected, 1);
-			return true;
-		}
-	}*/
 		
 	if (item != nullptr && item->id == Item::shears_Id && getAge() >= 0 && level->canCreateMore(eTYPE_COW, Level::eSpawnType_Breed))
 	{

@@ -76,9 +76,7 @@ bool PickaxeItem::canDestroySpecial(Tile *tile)
 // 4J - brought forward from 1.2.3
 float PickaxeItem::getDestroySpeed(shared_ptr<ItemInstance> itemInstance, Tile *tile)
 {
-	if (tile != NULL && (tile->material == Material::metal || tile->material == Material::heavyMetal || tile->material == Material::stone || tile->material == Material::glass || tile->material == Material::endStone || tile->material == Material::veloettGrass || tile->material == Material::netherrack || tile->material == Material::obsidian))
-	{
-		return speed;
-	}
+	if (tile != NULL && (tile->material == Material::metal || tile->material == Material::heavyMetal || tile->material == Material::stone || tile->material == Material::glass || tile->material == Material::endStone || tile->material == Material::veloettGrass || tile->material == Material::netherrack || tile->material == Material::obsidian)) return speed;
+
 	return DiggerItem::getDestroySpeed(itemInstance, tile);
 }

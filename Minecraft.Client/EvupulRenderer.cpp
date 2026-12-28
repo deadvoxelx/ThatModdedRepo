@@ -70,8 +70,6 @@ int EvupulRenderer::prepareArmor(shared_ptr<LivingEntity> _mob, int layer, float
 	glDisable(GL_ALPHA_TEST);
 #endif
 	glBlendFunc(GL_ONE, GL_ONE);
-	//if (evupulDark->isInvisible())	glDepthMask(false);
-	//else						glDepthMask(true);
 
 	if (SharedConstants::TEXTURE_LIGHTING)
 	{

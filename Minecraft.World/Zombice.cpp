@@ -142,7 +142,6 @@ bool Zombice::doHurtTarget(shared_ptr<Entity> target)
 		{
 			dynamic_pointer_cast<LivingEntity>(target)->addEffect(new MobEffectInstance(MobEffect::movementSlowdown->id, 300, 0));
 		}
-
 		return true;
 	}
 	return false;

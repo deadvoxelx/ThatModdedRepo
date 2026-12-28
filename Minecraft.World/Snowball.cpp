@@ -5,8 +5,6 @@
 #include "net.minecraft.world.entity.monster.h"
 #include "Snowball.h"
 
-
-
 void Snowball::_init()
 {
 	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
@@ -34,19 +32,17 @@ void Snowball::onHit(HitResult *res)
 	if (res->entity != nullptr)
 	{
 		int damage = 0;
-		if ( res->entity->instanceof(eTYPE_BLAZE) )
-		{
-			damage = 3;
-		}
+		if ( res->entity->instanceof(eTYPE_BLAZE) ) damage = 3;
 
 		DamageSource *damageSource = DamageSource::thrown(shared_from_this(), getOwner());
 		res->entity->hurt(damageSource, damage);
 		delete damageSource;
 	}
+
 	for (int i = 0; i < 8; i++)
-		level->addParticle(eParticleType_snowballpoof, x, y, z, 0, 0, 0);
-	if (!level->isClientSide)
 	{
-		remove();
+		level->addParticle(eParticleType_snowballpoof, x, y, z, 0, 0, 0);
 	}
+		
+	if (!level->isClientSide) remove();
 }
